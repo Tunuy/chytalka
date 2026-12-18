@@ -242,7 +242,7 @@ dialog form,dialog>div{padding:20px;display:grid;gap:12px}
 .sugg{display:flex;flex-wrap:wrap;gap:6px}
 .sugg button{font-weight:600;min-height:36px;padding:4px 12px;border-radius:99px;font-size:10.5px;text-align:left}
 .inline{display:flex;gap:8px;align-items:end}.inline>button{flex:none}
-.tile .inline{flex-wrap:wrap}.tile .inline>label{flex:1 1 100%!important}.tile .inline>button{flex:1}.tile{padding:14px}
+.tile .inline{flex-wrap:wrap}.tile .inline>label{flex:1 1 100%!important}.tile .inline>button{flex:1}.tile{padding:14px}.tn2{grid-template-columns:auto auto;justify-content:space-between}
 fieldset{border:1px solid var(--line);border-radius:14px;padding:10px 14px 14px;display:grid;gap:10px;margin:0}
 legend{font-weight:800;padding:0 6px;font-size:10.5px}
 .sw{display:flex;gap:8px;flex-wrap:wrap}
@@ -391,9 +391,8 @@ legend{font-weight:800;padding:0 6px;font-size:10.5px}
     </div>
     <label style="margin-top:14px">Опис книги<textarea id="bDesc" placeholder="Про що книга"></textarea></label>
     <div class="tiles sec" style="margin-top:20px">
-      <div class="tile"><h3>Трекер читання</h3><div class="tn"><div><b id="trPages">0</b><span id="trPagesL">сторінок прочитано</span></div><div><b id="trPct">0%</b><span>книги</span></div></div>
-        <div class="prog"><i id="trBar" style="width:0"></i></div>
-        <div class="inline"><label style="flex:1"><span id="bvPLbl">Я на сторінці</span><input id="bvPage" type="number" min="0" inputmode="numeric"></label><button id="bvPageOk">Оновити</button></div></div>
+      <div class="tile"><h3>Трекер читання</h3><div class="tn tn2"><div><b id="trPages">0</b><span id="trPagesL">сторінок</span></div><div><b id="trPct">0%</b><span>книги</span></div></div>
+        <div class="prog"><i id="trBar" style="width:0"></i></div></div>
       <div class="tile"><h3>Сторінок за день</h3><div id="trDays" class="slist"></div></div>
     </div>
     <button id="bvRead" class="pri bigbtn sec">Почати читання</button>
@@ -765,9 +764,8 @@ function rBook(){
   $('bvBadge').textContent=ST[b.status]||'';
   const p=pct(b);
   $('trPages').textContent=b.unit==='percent'?(b.page||0)+'%':(b.page||0)+(b.pages?' / '+b.pages:'');
-  $('trPagesL').textContent=b.unit==='percent'?'прочитано':'сторінок прочитано';
+  $('trPagesL').textContent=b.unit==='percent'?'прочитано':'сторінок';
   $('trPct').textContent=p===null?'—':p+'%';$('trBar').style.width=(p||0)+'%';
-  $('bvPLbl').textContent=b.unit==='percent'?'Прочитано, %':'Я на сторінці';setVal('bvPage',b.page||'');
   const pd={};sessions().forEach(x=>{if(x.bookId===b.id&&x.pTo>x.pFrom)pd[x.day]=(pd[x.day]||0)+x.pTo-x.pFrom});
   const dl=Object.entries(pd).sort((x,y)=>y[0].localeCompare(x[0]));
   const avg=dl.length?Math.round(dl.reduce((a,[,v])=>a+v,0)/dl.length):0;
@@ -889,8 +887,6 @@ $('bPages').addEventListener('change',()=>{const b=st.books[openId];const v=pars
 $('bvRead').onclick=async()=>{const id=openId;if(st.active&&st.active.bookId!==id)return;closeBook();go('home');if(!st.active)await startReading(id)};
 $('bvDone').onclick=()=>{const b=st.books[openId];saveBook({...b,status:'done',endDate:b.endDate||today(),page:total(b)||b.page||0});toast('Книгу позначено прочитаною')};
 $('bvReread').onclick=()=>{const b=st.books[openId];saveBook({...b,status:'reading',page:0,reads:(b.reads||1)+1,startDate:today(),endDate:'',prevReads:[...(b.prevReads||[]),{start:b.startDate||'',end:b.endDate||'',rating:b.rating||0}]});toast('Починаємо перечитування')};
-$('bvPageOk').onclick=()=>{const b=st.books[openId],v=parseInt($('bvPage').value);if(!(v>=0)){toast('Вкажи число');return}if(total(b)&&v>total(b)){toast('Максимум '+total(b));return}
-  const before=b.page||0;if(v>before){const d=new Date();addSessionPagesOnly(b,before,v)}else setPage(b,v);$('bvPage').blur();toast('Прогрес оновлено')};
 async function addSessionPagesOnly(b,from,to){const k=today(),mo=k.slice(0,7);st.months[mo]=[...(st.months[mo]||[]),{id:nid(),bookId:b.id,start:Date.now(),sec:0,day:k,pFrom:from,pTo:to,manual:true}];await saveMonth(mo);await setPage(b,to)}
 $('nAdd').onclick=()=>{const t=$('nText').value.trim();if(!t){$('nText').focus();return}
   const p=$('nPage').value;putDoc('notes',{id:nid(),bookId:openId,type:nTypeSel,text:t,page:p===''?null:parseInt(p),day:today(),created:Date.now()});
