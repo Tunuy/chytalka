@@ -1054,10 +1054,10 @@ async function coverOptions(title,author){
   const ol=id=>['https://covers.openlibrary.org/b/id/'+id+'-M.jpg?default=false','https://covers.openlibrary.org/b/id/'+id+'-L.jpg?default=false'];
   const tasks=[
     (async()=>{const j=await getJSON('https://openlibrary.org/search.json?limit=6&fields=key,cover_i&title='+encodeURIComponent(title)+(author?'&author='+encodeURIComponent(author):''));
-      const docs=j.docs||[];docs.forEach(d=>d.cover_i&&add(...ol(d.cover_i)));
-      const w=docs.find(d=>d.key);if(w){const e=await getJSON('https://openlibrary.org'+w.key+'/editions.json?limit=60');(e.entries||[]).forEach(x=>(x.covers||[]).filter(c=>c>0).slice(0,1).forEach(c=>add(...ol(c))))}})(),
-    (async()=>{const q='intitle:'+title+(author?'+inauthor:'+author:'');const j=await getJSON('https://www.googleapis.com/books/v1/volumes?maxResults=30&printType=books&q='+encodeURIComponent(q));
-      (j.items||[]).forEach(it=>{const t=it.volumeInfo?.imageLinks?.thumbnail;if(t){const u=t.replace(/^http:/,'https:').replace('&edge=curl','');add(u,u.replace(/&zoom=\d/,'')+'&fife=w480')}})})()];
+      const docs=j.docs||[];
+      const w=docs.find(d=>d.key);if(w){const e=await getJSON('https://openlibrary.org'+w.key+'/editions.json?limit=100');(e.entries||[]).filter(x=>(x.languages||[]).some(l=>/\/(ukr|rus)$/.test(l.key))).forEach(x=>(x.covers||[]).filter(c=>c>0).slice(0,1).forEach(c=>add(...ol(c))))}})(),
+    ...['uk','ru'].map(lang=>(async()=>{const q='intitle:'+title+(author?'+inauthor:'+author:'');const j=await getJSON('https://www.googleapis.com/books/v1/volumes?maxResults=30&printType=books&langRestrict='+lang+'&q='+encodeURIComponent(q));
+      (j.items||[]).filter(it=>['uk','ru'].includes(it.volumeInfo?.language)).forEach(it=>{const t=it.volumeInfo?.imageLinks?.thumbnail;if(t){const u=t.replace(/^http:/,'https:').replace('&edge=curl','');add(u,u.replace(/&zoom=\d/,'')+'&fife=w480')}})})())];
   const res=await Promise.allSettled(tasks);
   return{list:out.slice(0,30),ok:res.some(x=>x.status==='fulfilled')};
 }
@@ -1086,15 +1086,33 @@ async function ol(url){if(olOk===false)throw 0;
 async function lookup(kind,q){
   const key=kind+':'+q.toLowerCase();if(cache[key])return cache[key];
   let out=[];
+  const cyr=t=>/[а-яіїєґё]/i.test(t||'');
+  const gb=async(q,lang)=>{const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&langRestrict='+lang+'&q='+encodeURIComponent(q));if(!r.ok)throw 0;return (await r.json()).items||[]};
   try{
-    if(kind==='t'){const j=await ol('https://openlibrary.org/search.json?limit=8&fields=title,author_name,cover_i,number_of_pages_median,first_publish_year,publisher&q='+encodeURIComponent(q));
-      out=(j.docs||[]).map(d=>({title:d.title,author:(d.author_name||[])[0]||'',pages:d.number_of_pages_median||0,year:d.first_publish_year||'',publisher:(d.publisher||[])[0]||'',cover:d.cover_i?'https://covers.openlibrary.org/b/id/'+d.cover_i+'-L.jpg':''}))}
-    else{const j=await ol('https://openlibrary.org/search/authors.json?limit=6&q='+encodeURIComponent(q));out=(j.docs||[]).map(d=>({author:d.name,note:d.top_work||''}))}
+    if(kind==='t'){
+      const res=await Promise.allSettled([gb('intitle:'+q,'uk'),gb('intitle:'+q,'ru'),gb(q,'uk'),gb(q,'ru')]);
+      const items=res.flatMap(r=>r.status==='fulfilled'?r.value:[]);
+      const seen=new Set();
+      for(const it of items){const v=it.volumeInfo||{};if(!['uk','ru'].includes(v.language)||!cyr(v.title))continue;
+        const t=v.title+(v.subtitle&&v.subtitle.length<40?'. '+v.subtitle:''),au=(v.authors||[])[0]||'',k=(t+'|'+au).toLowerCase();if(seen.has(k))continue;seen.add(k);
+        const img=(v.imageLinks&&(v.imageLinks.thumbnail||v.imageLinks.smallThumbnail)||'').replace('http:','https:').replace('&edge=curl','');
+        out.push({title:t,author:au,pages:v.pageCount||0,year:(v.publishedDate||'').slice(0,4),publisher:v.publisher||'',cover:img,note:v.language==='uk'?'укр':'рос'});if(out.length>=8)break}
+      if(!out.length&&res.every(r=>r.status==='rejected'))throw 0;
+    }else{
+      const res=await Promise.allSettled([gb('inauthor:'+q,'uk'),gb('inauthor:'+q,'ru')]);
+      const seen=new Set();
+      for(const it of res.flatMap(r=>r.status==='fulfilled'?r.value:[])){const v=it.volumeInfo||{};
+        for(const au of v.authors||[]){if(!cyr(au)||seen.has(au.toLowerCase()))continue;
+          if(!au.toLowerCase().split(/\s+/).some(w=>q.toLowerCase().split(/\s+/).some(x=>w.startsWith(x.slice(0,3)))))continue;
+          seen.add(au.toLowerCase());out.push({author:au,note:cyr(v.title)?v.title:''})}
+        if(out.length>=6)break}
+      if(!out.length&&res.every(r=>r.status==='rejected'))throw 0;
+    }
   }catch{
     if(!sample)return null;
     const p=kind==='t'
-      ?'Користувач додає книгу в особисту бібліотеку і ввів назву (можливо, неповну): "'+q+'". Назви до 5 реальних відомих книг, які найкраще підходять, з авторами і приблизною кількістю сторінок поширеного видання. Пиши назву й автора тією мовою та абеткою, якою введено назву (кирилиця = українською). Відповідь: тільки JSON-масив [{"title":"...","author":"...","pages":300}].'
-      :'Користувач вводить ім\'я письменника (можливо, неповне або з помилкою): "'+q+'". Назви до 5 реальних письменників, які найкраще підходять, і одну їхню відому книгу. Пиши тією мовою та абеткою, якою введено запит (кирилиця = українською). Відповідь: тільки JSON-масив [{"author":"...","note":"..."}].';
+      ?'Користувач додає книгу в особисту бібліотеку і ввів назву (можливо, неповну): "'+q+'". Назви до 5 реальних відомих книг, які найкраще підходять і виходили українською або російською мовою (назву й автора давай саме так, як у такому виданні, ніколи англійською), з авторами і приблизною кількістю сторінок поширеного видання. Пиши назву й автора тією мовою та абеткою, якою введено назву (кирилиця = українською). Відповідь: тільки JSON-масив [{"title":"...","author":"...","pages":300}].'
+      :'Користувач вводить ім\'я письменника (можливо, неповне або з помилкою): "'+q+'". Назви до 5 реальних письменників, які найкраще підходять, і одну їхню відому книгу. Ім’я й назву пиши кирилицею, як в українських або російських виданнях, ніколи латиницею. Пиши тією мовою та абеткою, якою введено запит (кирилиця = українською). Відповідь: тільки JSON-масив [{"author":"...","note":"..."}].';
     const v=await sample.json(p,{modelTier:'quick'});consent=true;
     out=Array.isArray(v)?v.filter(x=>x&&typeof x==='object').slice(0,5).map(x=>({title:String(x.title||''),author:String(x.author||''),pages:parseInt(x.pages)||0,note:String(x.note||'')})):[];
   }
