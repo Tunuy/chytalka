@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Читалка</title>
-<meta name="claude:search" content="Особиста бібліотека і щоденник читання. Додаєш книги з обкладинкою, сторінками, тегами, оцінкою й відгуком, запускаєш таймер читання, ведеш нотатки й цитати, бачиш відсоток прочитаного, швидкість і скільки лишилось. Є стрік із заморозками, календар читання, річна статистика, мета на рік, позичені й куплені книги, випадкова книга зі списку бажань і резервна копія. Є цикли книг. Схоже на трекер читання або книжковий щоденник.">
+<meta name="claude:search" content="Особиста бібліотека і щоденник читання. Додаєш книги з обкладинкою, сторінками, тегами, оцінкою й відгуком, запускаєш таймер читання, ведеш нотатки й цитати, бачиш відсоток прочитаного, швидкість і скільки лишилось. Є стрік із заморозками, календар читання, річна статистика, мета на рік і резервна копія. Є цикли книг. Схоже на трекер читання або книжковий щоденник.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,800&family=Manrope:wght@400;600;800&display=swap">
 <style>
@@ -475,12 +475,6 @@ legend{font-weight:800;padding:0 6px;font-size:14px}
     <label>Почав читати<input id="fStart" type="date"></label>
     <label>Дочитав<input id="fEnd" type="date"></label>
   </div>
-  <fieldset><legend>Позичена книга</legend>
-    <div class="g2"><label>У кого<input id="fLoanFrom" placeholder="Бібліотека, друг"></label><label>Повернути до<input id="fLoanDue" type="date"></label></div>
-  </fieldset>
-  <fieldset><legend>Покупка</legend>
-    <div class="g2"><label>Де купив<input id="fBuyWhere" placeholder="Книгарня"></label><label>Ціна, грн<input id="fBuyPrice" type="number" min="0" step="0.01" inputmode="decimal"></label></div>
-  </fieldset>
   <div class="row"><span class="sp"></span><button type="submit" class="pri" id="fSave">Зберегти</button></div>
 </form></dialog>
 
@@ -619,7 +613,7 @@ function theme(){const r=document.documentElement;if(st.theme==='auto'){if(isApp
 
 /* ---------- render ---------- */
 function bookCard(b,small){const s=bookStats(b.id),p=pct(b);
-  const loan=b.loanDue&&b.status!=='done'?'<span class="tag loan">'+(b.loanDue<today()?'Прострочено':'Позичена')+'</span>':'';
+  const loan='';
   return '<button class="book" data-id="'+esc(b.id)+'"><div class="cov'+(small?' mini':'')+'">'+loan+'<span class="tag '+esc(b.status)+'">'+(STS[b.status]||'')+'</span>'+coverHTML(b)+'</div>'
   +'<span class="t">'+esc(b.title)+'</span><span class="a">'+esc(b.author||'Автор невідомий')+'</span>'
   +(p!==null?'<div class="prog"><i style="width:'+p+'%"></i></div>':'')
@@ -910,7 +904,7 @@ const allBooks=()=>Object.values(st.books).sort((a,b)=>a.title.localeCompare(b.t
 $('exMd').onclick=()=>copy(allBooks().map(b=>{const s=bookStats(b.id),ns=Object.values(st.notes).filter(n=>n.bookId===b.id);
   return '## '+b.title+(b.author?' — '+b.author:'')+'\n'+[ST[b.status],pct(b)!==null?pct(b)+'%':'',b.rating?starsTxt(b.rating):'',s.sec?fmtMin(s.sec):'',b.endDate?'дочитав '+fmtD(b.endDate):''].filter(Boolean).join(' · ')+(b.review?'\n\n'+b.review:'')+(ns.length?'\n\n'+ns.map(n=>'- '+(n.type==='quote'?'«'+n.text+'»':n.text)+(n.page?' (с. '+n.page+')':'')).join('\n'):'')}).join('\n\n'),'Список скопійовано');
 $('exCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['Назва','Автор','Статус','Формат','Сторінок','Прочитано %','Оцінка','Теги','Цикл','Почав','Дочитав','Годин','Де купив','Ціна','Відгук']].concat(allBooks().map(b=>[b.title,b.author,ST[b.status],FMT[b.format||'paper'],b.pages||'',pct(b)??'',b.rating||'',(b.tags||[]).join(', '),serName(b.seriesId)||b.series,b.startDate,b.endDate,fmtH(bookStats(b.id).sec),b.buyWhere,b.buyPrice,b.review]));
+  const rows=[['Назва','Автор','Статус','Формат','Сторінок','Прочитано %','Оцінка','Теги','Цикл','Почав','Дочитав','Годин','Відгук']].concat(allBooks().map(b=>[b.title,b.author,ST[b.status],FMT[b.format||'paper'],b.pages||'',pct(b)??'',b.rating||'',(b.tags||[]).join(', '),serName(b.seriesId)||b.series,b.startDate,b.endDate,fmtH(bookStats(b.id).sec),b.review]));
   copy(rows.map(r=>r.map(q).join(',')).join('\n'),'Таблицю скопійовано')};
 function backup(){return JSON.stringify({app:'chytalka',v:2,books:Object.fromEntries(Object.entries(st.books).map(([k,b])=>{const c={...b};delete c.coverId;return[k,c]})),notes:st.notes,series:st.series,months:st.months,goal:st.goal,yearGoal:st.yearGoal})}
 $('bkCopy').onclick=()=>copy(backup(),'Копію скопійовано. Встав її в нотатки.');
@@ -972,7 +966,7 @@ function openDlg(id){
   const v=(i,x)=>$(i).value=x??'';
   v('fTitle',b?.title);v('fAuthor',b?.author);$('fStatus').value=b?.status||'want';v('fFormat',b?.format==='paper'?'hard':(b?.format||'hard'));v('fUnit',b?.unit||'pages');
   v('fPages',b?.pages||'');v('fPage',b?.page||'');v('fPub',b?.publisher);$('fSer').innerHTML='<option value="">Без циклу</option>'+Object.values(st.series).sort((a,c)=>a.name.localeCompare(c.name,'uk')).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');$('fSer').value=b?.seriesId||presetSer||'';v('fSerNo',b?.seriesNo||(presetSer?nextNo(presetSer):''));presetSer='';v('fTags',(b?.tags||[]).join(', '));
-  v('fStart',b?.startDate);v('fEnd',b?.endDate);v('fLoanFrom',b?.loanFrom);v('fLoanDue',b?.loanDue);v('fBuyWhere',b?.buyWhere);v('fBuyPrice',b?.buyPrice);
+  v('fStart',b?.startDate);v('fEnd',b?.endDate);
   dlg.dataset.coverUrl=b?.coverUrl||'';dlg.dataset.dropOwn='';
   $('sgT').innerHTML='';$('sgA').innerHTML='';$('covPick').hidden=true;$('covRow').innerHTML='';unitUI();fProg();tagSug();covPrev();
   dlg.showModal();if(!b)$('fTitle').focus();
@@ -1006,7 +1000,7 @@ $('form').onsubmit=async e=>{
   if(tot&&page>tot){toast('Прочитано більше, ніж є в книзі');$('fPage').focus();return}
   const b={...(old||{}),id:old?old.id:nid(),title,author:$('fAuthor').value.trim(),status:$('fStatus').value,format:$('fFormat').value,unit,pages,page,
     publisher:$('fPub').value.trim(),seriesId:$('fSer').value,seriesNo:$('fSer').value&&$('fSerNo').value?parseInt($('fSerNo').value):'',tags:[...new Set($('fTags').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean))],
-    startDate:$('fStart').value,endDate:$('fEnd').value,loanFrom:$('fLoanFrom').value.trim(),loanDue:$('fLoanDue').value,buyWhere:$('fBuyWhere').value.trim(),buyPrice:$('fBuyPrice').value===''?'':+$('fBuyPrice').value,
+    startDate:$('fStart').value,endDate:$('fEnd').value,
     coverUrl:dlg.dataset.coverUrl||'',created:old?.created||Date.now(),reads:old?.reads||1};
   if(tot&&page>=tot&&b.status!=='done')b.status='done';
   if(b.status==='done'&&!b.endDate)b.endDate=today();
