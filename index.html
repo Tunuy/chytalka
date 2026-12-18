@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,800&family=Manrope:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0f1117);--ink:light-dark(#16161d,#eef0f6);--mute:light-dark(#5d6070,#a3a8ba);
+--bg:light-dark(#ffffff,#0f1117);--ink:light-dark(#16161d,#b9bcc7);--mute:light-dark(#5d6070,#868b9b);
 --line:light-dark(#e4e5ec,#262a36);--card:light-dark(#f4f5fa,#181b24);
---band:light-dark(#2b3fd6,#1d2a9e);--acc:#ff5d4d;--acc2:light-dark(#d93a2b,#ff7a6c);
+--band:light-dark(#2b3fd6,#1d2a9e);--acc:light-dark(#4b1f86,#5e2fa8);--acc2:light-dark(#4b1f86,#a685e6);
 --h0:light-dark(#eceef5,#1e2230);--h1:light-dark(#c3cbff,#2a3896);--h2:light-dark(#8a99ff,#3d52d6);--h3:light-dark(#4a5ff0,#6b80ff);--h4:light-dark(#1f2fb0,#a9b6ff);
 --ice:light-dark(#6fc8f2,#5bb8e6);--star:#ffb400}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -35,7 +35,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.45}
 label{display:grid;gap:4px;font-weight:600;font-size:10.5px;color:var(--mute)}
 .band{padding-block:20px;padding-inline:20px}
 .wrap{max-width:1100px;margin:0 auto}
-.pri{background:var(--acc);color:#1b0a08}
+.pri{background:var(--acc);color:#fff}
 .danger{background:transparent;color:var(--acc2);border:1.5px solid var(--acc2)}
 .sm{font-size:10.5px;color:var(--mute)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -117,7 +117,7 @@ nav#tabbar button[aria-current=page] svg{stroke:var(--acc)}
 .book .t{font-weight:800;line-height:1.25}
 .book .a,.book .m{color:var(--mute);font-size:10.5px}
 .tag{position:absolute;top:7px;right:7px;z-index:1;background:var(--bg);color:var(--ink);font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px}
-.tag.reading{background:var(--acc);color:#1b0a08}
+.tag.reading{background:var(--acc);color:#fff}
 .tag.loan{left:7px;right:auto;background:#ffd23f;color:#1b1400}
 .shelf{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px}
 .shelf .book{width:118px;flex:none}
@@ -138,7 +138,7 @@ dialog.sheet{margin:auto auto 0;width:min(560px,100vw);max-width:100vw;border-ra
 .lib3 .book .m{display:none}
 .lib3 .tag{font-size:8.2px;padding:1px 6px;top:5px;right:5px}.lib3 .tag.want{display:none}.lib3 .ph b{font-size:9.8px}
 .libtop{display:flex;gap:14px;align-items:center}
-.addsq{width:64px;height:64px;border-radius:16px;background:var(--acc);color:#1b0a08;padding:0;flex:none}
+.addsq{width:64px;height:64px;border-radius:16px;background:var(--acc);color:#fff;padding:0;flex:none}
 .addsq big{font-size:27px;line-height:1}
 .titleIn{font:800 18px/1.15 Literata,Georgia,serif;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:4px 0}
 .bf{display:grid;gap:8px}
@@ -164,6 +164,8 @@ dialog.sheet{margin:auto auto 0;width:min(560px,100vw);max-width:100vw;border-ra
 .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}
 .dots i.on{background:#fff;width:22px;border-radius:99px}
 /* series folders */
+.serBtn{width:100%;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;min-height:60px;padding:0 18px;border-radius:16px;background:var(--card);text-align:left}.serBtn b{font:800 15px/1.1 Literata,Georgia,serif}.serBtn span{color:var(--mute);font-weight:600;font-size:12px}.serBtn i{font-style:normal;font-size:22px;color:var(--mute)}
+.rate{display:flex;justify-content:space-between;margin:6px 2px 0}.rate i{font-style:normal;font-size:17px;line-height:1;color:var(--line);cursor:pointer;padding:2px}.rate i.on{color:var(--star)}
 .ser{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .sf{background:var(--card);border-radius:18px;padding:14px;text-align:left;display:grid;gap:4px;align-content:start;font-weight:400;min-height:0}
 .sf b{font-weight:800;line-height:1.2}
@@ -276,8 +278,7 @@ legend{font-weight:800;padding:0 6px;font-size:10.5px}
 </div></section>
 <section class="band"><div class="wrap">
   <div id="note"></div>
-  <div class="sec-h"><h2>Цикли книг</h2></div>
-  <div class="ser" id="serGrid"></div>
+  <button class="serBtn" id="serAll"><b>Цикли книг</b><span id="serCnt"></span><i>›</i></button>
   <div class="sec tiles">
     <div class="tile"><h3>Сьогодні</h3>
       <div class="tn"><div><b id="tdPages">0</b><span>сторінок</span></div><div><b id="tdTime">0 хв</b><span>читання</span></div></div>
@@ -410,6 +411,10 @@ legend{font-weight:800;padding:0 6px;font-size:10.5px}
   </div></div>
 </div>
 
+<div id="allSer" class="ovl" hidden>
+  <div class="bvtop"><button id="asBack">‹ Назад</button><span class="sp"></span></div>
+  <div class="band"><div class="wrap"><h2 style="margin-bottom:14px">Цикли книг</h2><div class="ser" id="serGrid"></div></div></div>
+</div>
 <div id="seriesView" class="ovl" hidden>
   <div class="bvtop"><button id="svBack">‹ Назад</button><span class="sp"></span><button id="svRename">Перейменувати</button></div>
   <div class="band"><div class="wrap">
@@ -596,7 +601,7 @@ function leftTxt(b,s){const t=total(b);if(!t||!s.speed)return '';const rest=Math
 function doneYear(y){return Object.values(st.books).filter(b=>b.status==='done'&&b.endDate&&b.endDate.startsWith(String(y)))}
 
 /* ---------- covers ---------- */
-const hues=['#2b3fd6','#ff5d4d','#118a6c','#7a3fd6','#d98a00','#c2185b','#0b7fa8','#3b3b48'];
+const hues=['#2b3fd6','#4b1f86','#118a6c','#7a3fd6','#d98a00','#c2185b','#0b7fa8','#3b3b48'];
 function hue(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return hues[Math.abs(h)%hues.length]}
 function phHTML(b){return '<div class="ph" style="background:'+hue(b.title)+'"><b>'+esc(b.title)+'</b><i>'+esc(b.author||'')+'</i></div>'}
 function coverSrc(b){if(b.coverId)return '/_blob/'+encodeURIComponent(b.coverId);if(b.coverData&&b.coverData.startsWith('data:image/'))return b.coverData;if(b.coverUrl&&/^https:\/\//.test(b.coverUrl))return b.coverUrl;return ''}
@@ -621,6 +626,7 @@ function theme(){const r=document.documentElement;if(st.theme==='auto'){if(isApp
 function bookCard(b,small){const s=bookStats(b.id),p=pct(b);
   const loan='';
   return '<button class="book" data-id="'+esc(b.id)+'"><div class="cov'+(small?' mini':'')+'">'+loan+'<span class="tag '+esc(b.status)+'">'+(STS[b.status]||'')+'</span>'+coverHTML(b)+'</div>'
+  +(b.status==='done'?'<span class="rate" aria-label="Оцінка">'+[1,2,3,4,5].map(i=>'<i data-rate="'+i+'" class="'+(i<=Math.round(b.rating||0)?'on':'')+'" role="button" aria-label="'+i+' з 5">★</i>').join('')+'</span>':'')
   +'<span class="t">'+esc(b.title)+'</span><span class="a">'+esc(b.author||'Автор невідомий')+'</span>'
   +(p!==null?'<div class="prog"><i style="width:'+p+'%"></i></div>':'')
   +'<span class="m">'+(b.rating?'<span class="stars">'+starsTxt(b.rating)+'</span> ':'')+(p!==null?'<span class="pct">'+p+'%</span> · ':'')+(s.n?fmtMin(s.sec):'ще не читав')+'</span></button>'}
@@ -654,6 +660,7 @@ function rHome(si){
   $('carNav').hidden=rd.length<2;
   $('dots').innerHTML=rd.length>1?rd.map((_,i)=>'<i class="'+(i===carIdx?'on':'')+'"></i>').join(''):'';
   // series
+  {const n=Object.keys(st.series).length;$('serCnt').textContent=n?n+' '+plural(n,'цикл','цикли','циклів'):'Створи перший цикл';}
   const sers=Object.values(st.series).sort((a,b)=>(a.created||0)-(b.created||0));
   $('serGrid').innerHTML=sers.map(sr=>{const bs=seriesBooks(sr.id),done=bs.filter(b=>b.status==='done').length;
     return '<button class="sf" data-series="'+esc(sr.id)+'"><div class="stack">'+bs.slice(0,3).map((b,i)=>'<div class="cov mini" style="left:'+(i*30)+'px;z-index:'+(3-i)+'">'+coverHTML(b)+'</div>').join('')+'</div><b>'+esc(sr.name)+'</b><span>'+(bs.length?done+' з '+bs.length+' прочитано':'Поки порожньо')+'</span></button>'}).join('')
@@ -857,6 +864,7 @@ document.addEventListener('click',e=>{
   if(x=t.closest('[data-nf]')){nFilter=x.dataset.nf;render();return}
   if(x=t.closest('[data-nt]')){nTypeSel=x.dataset.nt;rBook();return}
   if(x=t.closest('[data-sw]')){st.band=x.dataset.sw;theme();saveState();return}
+  if(x=t.closest('[data-rate]')){const id=x.closest('.book').dataset.id,b=st.books[id],r=+x.dataset.rate;saveBook({...b,rating:b.rating===r?0:r});return}
   if(x=t.closest('[data-open]')){openBook(x.dataset.open);return}
   if(x=t.closest('.book')){openBook(x.dataset.id);return}
   if(x=t.closest('[data-r]')){const b=st.books[openId],r=+x.dataset.r;const nr=b.rating===r?r-.5:b.rating===r-.5?0:r;saveBook({...b,rating:nr});return}
@@ -949,7 +957,10 @@ $('serForm').onsubmit=e=>{e.preventDefault();const n=$('serName').value.trim();i
   const o=serEdit?{...st.series[serEdit],name:n}:{id:nid(),name:n,created:Date.now()};putDoc('series',o);$('serDlg').close();
   if(!serEdit){toast('Цикл створено');openSeries(o.id)}};
 function openSeries(id){if(!st.series[id])return;serId=id;$('seriesView').hidden=false;$('seriesView').scrollTop=0;document.body.style.overflow='hidden';rSeries()}
-function closeSeries(){serId=null;$('seriesView').hidden=true;document.body.style.overflow='';render()}
+function closeSeries(){serId=null;$('seriesView').hidden=true;document.body.style.overflow=$('allSer').hidden?'':'hidden';render()}
+function openAllSer(){$('allSer').hidden=false;$('allSer').scrollTop=0;document.body.style.overflow='hidden';render()}
+function closeAllSer(){$('allSer').hidden=true;document.body.style.overflow='';render()}
+$('serAll').onclick=openAllSer;$('asBack').onclick=closeAllSer;
 function rSeries(){const sr=st.series[serId];if(!sr){closeSeries();return}
   const bs=seriesBooks(serId),done=bs.filter(b=>b.status==='done').length;
   $('svName').textContent=sr.name;$('svSum').textContent=bs.length?done+' з '+bs.length+' '+plural(bs.length,'книги','книг','книг')+' прочитано':'У циклі поки немає книг';
@@ -1113,7 +1124,7 @@ function note(m){$('note').textContent=m;$('note').style.display=m?'block':'none
 addEventListener('claude:export',e=>e.detail.setRows('#grid',Object.values(st.books).map(b=>{const s=bookStats(b.id);return{'Назва':b.title,'Автор':b.author||'','Статус':ST[b.status]||'','Оцінка':b.rating?String(b.rating):'','Прочитано':pct(b)===null?'':pct(b)+'%','Час читання':fmtMin(s.sec),'Теги':(b.tags||[]).join(', ')}})));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 if(isApp&&Plug().App)Plug().App.addListener('backButton',()=>{
-  if($('ppDlg').open){pend=null;$('ppDlg').close()}else if(dlg.open)dlg.close();else if($('serDlg').open)$('serDlg').close();else if($('pickDlg').open)$('pickDlg').close();else if(!$('bookView').hidden)closeBook();else if(!$('seriesView').hidden)closeSeries();else if(view!=='home')go('home');else Plug().App.exitApp()});
+  if($('ppDlg').open){pend=null;$('ppDlg').close()}else if(dlg.open)dlg.close();else if($('serDlg').open)$('serDlg').close();else if($('pickDlg').open)$('pickDlg').close();else if(!$('bookView').hidden)closeBook();else if(!$('seriesView').hidden)closeSeries();else if(!$('allSer').hidden)closeAllSer();else if(view!=='home')go('home');else Plug().App.exitApp()});
 
 theme();
 const h0=location.hash.slice(1);
