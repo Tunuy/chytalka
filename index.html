@@ -185,7 +185,7 @@ dialog.sheet{margin:auto auto 0;width:min(560px,100vw);max-width:100vw;border-ra
 .srow2{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .srow2 .open{background:none;padding:0;text-align:left;font-weight:400;display:grid;gap:2px}
 .no{font-size:9.8px;font-weight:800;color:var(--acc2)}
-.tiles{grid-template-columns:minmax(0,1fr)}.ccMain{grid-template-columns:minmax(0,96px) minmax(0,1fr)}
+.ccMain{grid-template-columns:minmax(0,96px) minmax(0,1fr)}
 /* book view */
 #bookView{position:fixed;inset:0;z-index:7;background:var(--bg);overflow-y:auto;padding-bottom:40px}
 #bookView[hidden]{display:none}
@@ -242,6 +242,7 @@ dialog form,dialog>div{padding:20px;display:grid;gap:12px}
 .sugg{display:flex;flex-wrap:wrap;gap:6px}
 .sugg button{font-weight:600;min-height:36px;padding:4px 12px;border-radius:99px;font-size:10.5px;text-align:left}
 .inline{display:flex;gap:8px;align-items:end}.inline>button{flex:none}
+.tile .inline{flex-wrap:wrap}.tile .inline>label{flex:1 1 100%!important}.tile .inline>button{flex:1}.tile{padding:14px}
 fieldset{border:1px solid var(--line);border-radius:14px;padding:10px 14px 14px;display:grid;gap:10px;margin:0}
 legend{font-weight:800;padding:0 6px;font-size:10.5px}
 .sw{display:flex;gap:8px;flex-wrap:wrap}
