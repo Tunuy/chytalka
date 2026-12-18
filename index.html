@@ -14,7 +14,8 @@
 --band:light-dark(#2b3fd6,#1d2a9e);--acc:light-dark(#4b1f86,#5e2fa8);--acc2:light-dark(#4b1f86,#a685e6);
 --h0:light-dark(#eceef5,#1e2230);--h1:light-dark(#c3cbff,#2a3896);--h2:light-dark(#8a99ff,#3d52d6);--h3:light-dark(#4a5ff0,#6b80ff);--h4:light-dark(#1f2fb0,#a9b6ff);
 --ice:light-dark(#6fc8f2,#5bb8e6);--star:#ffb400}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-th=light]{color-scheme:light}:root[data-th=dark]{color-scheme:dark}
+.thBtn{width:44px;padding:0;border-radius:50%;background:var(--card);color:var(--ink);font-size:18px;flex:none}
 :root[data-band=green]{--band:light-dark(#0f7a5c,#0b5a44)}
 :root[data-band=plum]{--band:light-dark(#7a2e8f,#561f66)}
 :root[data-band=ink]{--band:light-dark(#23232b,#000)}
@@ -263,6 +264,7 @@ legend{font-weight:800;padding:0 6px;font-size:10.5px}
 <div id="scr">
 <header class="band"><div class="wrap">
   <h1>Читалка</h1>
+  <button class="thBtn" id="thBtn" aria-label="Змінити тему">◐</button>
   <button class="pill" id="pill" title="Стрік читання">
     <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3c2 7 10 11 10 21a10 10 0 0 1-20 0c0-5 3-8 5-10 0 4 2 6 4 6-2-6 0-12 1-17z" fill="#ff5d4d"/><path d="M20 20c1 3 5 5 5 9a5 5 0 0 1-10 0c0-3 2-5 3-6 0 2 1 3 2 3-1-2 0-4 0-6z" fill="#ffc94d"/></svg>
     <b id="pillN">0</b><span id="pillT">днів</span>
@@ -620,7 +622,8 @@ function shrink(file,max){return new Promise((res,rej)=>{const img=new Image(),u
   img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
 
 /* ---------- theme ---------- */
-function theme(){const r=document.documentElement;if(st.theme==='auto'){if(isApp||!window.claude)r.removeAttribute('data-theme')}else r.dataset.theme=st.theme;r.dataset.band=st.band||'blue'}
+function theme(){const r=document.documentElement;if(st.theme==='auto')r.removeAttribute('data-th');else r.dataset.th=st.theme;r.dataset.band=st.band||'blue';const dk=st.theme==='dark'||(st.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);$('thBtn').textContent=dk?'☀':'☾';$('thBtn').title=dk?'Світла тема':'Темна тема';if($('setTheme'))$('setTheme').value=st.theme}
+$('thBtn').onclick=()=>{const dk=st.theme==='dark'||(st.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);st.theme=dk?'light':'dark';theme();saveState()};
 
 /* ---------- render ---------- */
 function bookCard(b,small){const s=bookStats(b.id),p=pct(b);
@@ -905,7 +908,7 @@ $('bvDel').onclick=e=>{const x=e.currentTarget;if(x.dataset.sure!=='1'){x.datase
 
 
 /* settings */
-$('setTheme').onchange=e=>{st.theme=e.target.value;if(st.theme==='auto')document.documentElement.removeAttribute('data-theme');theme();saveState()};
+$('setTheme').onchange=e=>{st.theme=e.target.value;theme();saveState()};
 $('setGoal').onchange=e=>{const v=Math.max(1,Math.min(600,parseInt(e.target.value)||20));if(v!==st.goal){st.goal=v;saveState()}};
 $('setYear').onchange=e=>{const v=Math.max(1,Math.min(500,parseInt(e.target.value)||24));if(v!==st.yearGoal){st.yearGoal=v;saveState()}};
 async function schedule(){const LN=Plug().LocalNotifications;if(!LN)return;
