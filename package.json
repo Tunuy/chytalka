@@ -1,0 +1,17 @@
+{
+  "name": "chytalka",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Особиста бібліотека: книги, таймер читання, стрік",
+  "scripts": {
+    "build": "rm -rf www && mkdir -p www && cp index.html www/"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.2.0"
+  }
+}

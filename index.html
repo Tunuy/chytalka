@@ -2,9 +2,9 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Читалка</title>
-<meta name="claude:search" content="Особиста бібліотека книжок з таймером читання. Додаєш книги з автором, обкладинкою і кількістю сторінок, бачиш відсоток прочитаного, запускаєш таймер, коли читаєш, і сесії зберігаються. Показує щоденну активність у вигляді сітки днів, стрік читання із заморозками та статистику, як трекер звичок для читача.">
+<meta name="claude:search" content="Особиста бібліотека книжок з таймером читання. Додаєш книги з автором, обкладинкою і кількістю сторінок, бачиш відсоток прочитаного, запускаєш таймер, коли читаєш, і сесії зберігаються. Показує щоденну активність у вигляді сітки днів, стрік читання із заморозками та статистику, як трекер звичок для читача. Є резервна копія даних текстом.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,800&family=Manrope:wght@400;600;800&display=swap">
 <style>
@@ -31,7 +31,9 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px;color:var(--mute)}
 .pri{background:var(--acc);color:#1b0a08}
 .sm{font-size:14px;color:var(--mute)}
 /* top */
-header.band{padding-block:18px;display:block}
+header.band{padding-block:18px;padding-top:max(18px,env(safe-area-inset-top,0px));display:block}
+footer.band{padding-bottom:max(32px,env(safe-area-inset-bottom,0px))}
+footer textarea{width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);font:14px/1.4 monospace}
 header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 header h1{font-size:clamp(30px,4vw,44px);flex:1}
 .pill{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:999px;padding:6px 16px 6px 8px;font-weight:800}
@@ -125,7 +127,7 @@ dialog form{padding:22px;display:grid;gap:14px}
 .prog i{display:block;height:100%;background:var(--acc)}
 #hero .prog{background:rgba(255,255,255,.22);max-width:520px;margin-top:8px;height:8px}
 .pct{font-weight:800}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;max-width:calc(100vw - 32px);z-index:9}
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;max-width:calc(100vw - 32px);z-index:9}
 #toast.on{opacity:1}
 #note{background:var(--card);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mute);display:none;margin-top:14px}
 @media(max-width:720px){#hero .wrap{grid-template-columns:minmax(0,1fr)}.bigcover{max-width:170px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -206,6 +208,16 @@ dialog form{padding:22px;display:grid;gap:14px}
   <div class="slist" id="slist"></div>
 </div></section>
 
+<footer class="band" style="background:var(--card)"><div class="wrap" style="max-width:720px">
+  <h2 style="font-size:24px">Резервна копія</h2>
+  <p class="sm" id="bkTxt">Скопіюй усі книги й сесії як текст і збережи, наприклад, у нотатках. Потім їх можна відновити тут.</p>
+  <div class="ctrl" style="margin-top:0"><button type="button" class="ask" id="bkCopy">Скопіювати копію</button><button type="button" class="ask" id="bkShow">Відновити з копії</button></div>
+  <div id="bkBox" hidden style="margin-top:12px;display:grid;gap:10px">
+    <textarea id="bkIn" data-live placeholder="Встав сюди текст резервної копії" aria-label="Текст резервної копії"></textarea>
+    <button type="button" class="danger" id="bkLoad">Замінити мої дані цією копією</button>
+  </div>
+</div></footer>
+
 <dialog id="dlg"><form id="form" method="dialog">
   <div class="dh"><h2 id="dTitle" style="font-size:28px">Нова книга</h2><button type="button" class="x" id="dClose" aria-label="Закрити">✕</button></div>
   <div class="drow">
@@ -273,8 +285,9 @@ let sel=null,filter='all',editId=null,newCover=null,tick=null;
 /* ---------- storage ---------- */
 function lsSave(){if(mode!=='local')return;try{localStorage.setItem(LS,JSON.stringify(st))}catch{}}
 function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){st.books=d.books||{};st.months=d.months||{};st.goal=d.goal||20;st.active=d.active||null}}catch{}}
+const isApp=!!window.Capacitor?.isNativePlatform?.();
 function goLocal(why){if(mode!=='loading')return;mode='local';lsLoad();
-  note('Дані зберігаються тільки в цьому браузері. Щоб вони були на всіх пристроях, відкрий Читалку на claude.ai, увійшовши в акаунт.');render()}
+  if(!isApp)note('Дані зберігаються тільки в цьому браузері. Щоб вони були на всіх пристроях, відкрий Читалку на claude.ai, увійшовши в акаунт.');render()}
 const fail=e=>{toast('Не вдалося зберегти: '+(e?.message||'помилка'));};
 async function saveBook(b){st.books[b.id]=b;render();
   if(mode==='db'){const c={...b};delete c.id;try{await root.collection('books').doc(b.id).set(c)}catch(e){fail(e)}}else lsSave()}
@@ -286,6 +299,7 @@ async function saveState(){render();
   if(mode==='db'){try{await db.doc('data/users/'+uid+'/state').set({goal:st.goal,active:st.active})}catch(e){fail(e)}}else lsSave()}
 
 async function connect(){
+  if(isApp)return goLocal();
   const t=setTimeout(()=>goLocal(),15000);
   try{
     const c=window.claude;if(!c?.use){clearTimeout(t);return goLocal()}
@@ -579,6 +593,20 @@ $('askA').onclick=()=>runSuggest('a',true);
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 function note(m){$('note').textContent=m;$('note').style.display=m?'block':'none'}
 addEventListener('claude:export',e=>e.detail.setRows('#grid',Object.values(st.books).map(b=>{const s=bookStats(b.id);return{'Назва':b.title,'Автор':b.author||'','Статус':ST[b.status]||'','Час читання':fmtMin(s.sec),'Сесій':String(s.n),'Прочитано':pct(b)===null?'':pct(b)+'%'}})));
+function backup(){return JSON.stringify({app:'chytalka',v:1,books:Object.fromEntries(Object.entries(st.books).map(([k,b])=>{const c={...b};delete c.coverId;return[k,c]})),months:st.months,goal:st.goal})}
+$('bkCopy').onclick=async()=>{const t=backup();try{await navigator.clipboard.writeText(t);toast('Копію скопійовано. Встав її в нотатки.')}catch{$('bkBox').hidden=false;$('bkIn').value=t;$('bkIn').select();toast('Виділи текст і скопіюй вручну')}};
+$('bkShow').onclick=()=>{$('bkBox').hidden=!$('bkBox').hidden;$('bkLoad').dataset.sure=''};
+$('bkLoad').onclick=async e=>{const x=e.currentTarget;let d;
+  try{d=JSON.parse($('bkIn').value);if(d.app!=='chytalka'||typeof d.books!=='object'||typeof d.months!=='object')throw 0}catch{toast('Це не схоже на копію Читалки');return}
+  if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Точно? Поточні дані буде замінено';return}
+  x.dataset.sure='';x.textContent='Замінити мої дані цією копією';
+  if(mode==='db'){
+    for(const id of Object.keys(st.books))if(!d.books[id])await delBook(id);
+    for(const [id,b] of Object.entries(d.books))await saveBook({...b,id});
+    for(const k of new Set([...Object.keys(st.months),...Object.keys(d.months)])){st.months[k]=Array.isArray(d.months[k])?d.months[k]:[];await saveMonth(k)}
+    st.goal=d.goal||20;await saveState();
+  }else{st.books=Object.fromEntries(Object.entries(d.books).map(([id,b])=>[id,{...b,id}]));st.months=d.months;st.goal=d.goal||20;lsSave();render()}
+  $('bkIn').value='';$('bkBox').hidden=true;toast('Дані відновлено')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 
 render();

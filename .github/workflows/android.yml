@@ -1,0 +1,66 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Build web
+        run: npm run build
+
+      - name: Create Android project
+        run: |
+          npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#2b3fd6' --iconBackgroundColorDark '#1d2a9e' --splashBackgroundColor '#2b3fd6' --splashBackgroundColorDark '#1d2a9e'
+          npx cap sync android
+
+      - name: Use the project's signing key (same key every build, so updates install over the old app)
+        run: |
+          mkdir -p ~/.android
+          cp android-signing/debug.keystore ~/.android/debug.keystore
+
+      - name: Set version
+        run: |
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk chytalka.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chytalka-apk
+          path: chytalka.apk
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Читалка 1.0.${{ github.run_number }}
+          body: Встанови chytalka.apk на Android. Нова версія ставиться поверх старої, дані зберігаються.
+          files: chytalka.apk
+          make_latest: true

@@ -1,0 +1,6 @@
+{
+  "appId": "com.tunuy.chytalka",
+  "appName": "Читалка",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
