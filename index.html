@@ -634,11 +634,18 @@ function bookCard(b,small){const s=bookStats(b.id),p=pct(b);
   +'<span class="t">'+esc(b.title)+'</span><span class="a">'+esc(b.author||'Автор невідомий')+'</span>'
   +(p!==null?'<div class="prog"><i style="width:'+p+'%"></i></div>':'')
   +'<span class="m">'+(b.rating?'<span class="stars">'+starsTxt(b.rating)+'</span> ':'')+(p!==null?'<span class="pct">'+p+'%</span> · ':'')+(s.n?fmtMin(s.sec):'ще не читав')+'</span></button>'}
+let wLast='';
+function pushWidget(si){if(!isApp||!Plug().Preferences)return;
+  const td=today(),days=byDay(),run=st.active?Math.floor((Date.now()-st.active.start)/1000):0;
+  const rd=readingList()[0],mo=td.slice(0,7),left=FREEZES-((si.used||{})[mo]||0);
+  const w=JSON.stringify({day:td,streak:si.cur,readToday:si.readToday,todayMin:Math.floor(((days[td]||0)+run)/60),goalMin:st.goal,book:rd?rd.title:'',pct:rd&&pct(rd)!==null?pct(rd):-1,freezesLeft:left});
+  if(w===wLast)return;wLast=w;Plug().Preferences.set({key:'widget',value:w}).catch(()=>{})}
 function render(){
   const books=Object.values(st.books);
   if(st.active)sel=st.active.bookId;
   if(!sel||!st.books[sel]){const r=books.filter(b=>b.status==='reading').sort((a,b)=>bookStats(b.id).last-bookStats(a.id).last)[0]||books[0];sel=r?r.id:null}
   const si=streakInfo();
+  pushWidget(si);
   $('pillN').textContent=si.cur;$('pillT').textContent=plural(si.cur,'день','дні','днів');
   if(view==='home')rHome(si);else if(view==='lib')rLib();else if(view==='stats')rStats();else if(view==='notes')rNotes();else if(view==='more')rMore();
   if(serId&&!$('seriesView').hidden)rSeries();

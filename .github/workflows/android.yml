@@ -34,6 +34,7 @@ jobs:
           npx cap add android
           npx capacitor-assets generate --android --iconBackgroundColor '#2b3fd6' --iconBackgroundColorDark '#1d2a9e' --splashBackgroundColor '#2b3fd6' --splashBackgroundColorDark '#1d2a9e'
           npx cap sync android
+          bash native/android/install.sh
 
       - name: Signing key from the ANDROID_DEBUG_KEYSTORE secret (same key every build, so updates install over the old app)
         env:
