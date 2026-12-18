@@ -718,7 +718,7 @@ function clock(){
 function rLib(){
   const books=Object.values(st.books);
   const q=$('q').value.trim().toLowerCase();
-  const list=books.filter(b=>!q||[b.title,b.author,b.publisher,b.genre,serName(b.seriesId)].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.created||0)-(a.created||0));
+  const list=books.filter(b=>!q||[b.title,b.author,b.publisher,b.genre,serName(b.seriesId)].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.created||0)-(b.created||0));
   $('grid').innerHTML=mode==='loading'?'<p class="sm">Завантажую…</p>':list.map(b=>bookCard(b)).join('');
   $('empty').hidden=list.length>0||mode==='loading';
   $('empty').textContent=books.length?'Нічого не знайдено.':'Бібліотека поки порожня. Натисни «+», щоб додати першу книгу.';
