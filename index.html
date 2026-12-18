@@ -122,6 +122,17 @@ nav#tabbar button[aria-current=page] svg{stroke:var(--acc)}
 .shelf{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px}
 .shelf .book{width:118px;flex:none}
 .stars{color:var(--star);letter-spacing:1px;font-size:14px}
+/* page wheel */
+dialog.sheet{margin:auto auto 0;width:min(560px,100vw);max-width:100vw;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.wheelbox{position:relative;height:220px;overflow:hidden;border-radius:14px;background:var(--card)}
+.wsel{position:absolute;left:8px;right:8px;top:88px;height:44px;border-radius:12px;background:var(--bg);box-shadow:0 0 0 2px var(--acc);pointer-events:none}
+#ppKey[hidden],#ppWheelBox[hidden]{display:none}
+.wheel{position:relative;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;padding:88px 0;scrollbar-width:none;overscroll-behavior:contain}
+.wheel::-webkit-scrollbar{display:none}
+.wheel div{height:44px;display:flex;align-items:center;justify-content:center;gap:6px;scroll-snap-align:center;font-size:17px;color:var(--mute);transition:transform .1s;cursor:pointer}
+.wheel div small{font-size:12px}
+.wheel div.on{color:var(--ink);font-weight:800;font-size:22px}
+.wheel div.n1{opacity:.75}.wheel div.n2{opacity:.45;transform:scale(.9)}.wheel div.n3{opacity:.25;transform:scale(.8)}
 /* library + book page */
 .lib3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 @media(min-width:760px){.lib3{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}}
@@ -260,10 +271,6 @@ legend{font-weight:800;padding:0 6px;font-size:14px}
   <div class="sec-h"><h2>Зараз читаю</h2><div class="row" id="carNav"><button class="navb" id="carPrev" aria-label="Попередня книга">‹</button><button class="navb" id="carNext" aria-label="Наступна книга">›</button></div></div>
   <div class="car" id="car" tabindex="0" aria-label="Книги, які читаю зараз"></div>
   <div class="dots" id="dots"></div>
-  <div id="pp" hidden>
-    <label style="color:#fff;font-size:15px" for="ppIn"><span id="ppTxt">На якій сторінці зупинився?</span></label>
-    <div class="inline" style="margin-top:6px"><input id="ppIn" type="number" min="0" inputmode="numeric"><button type="button" id="ppOk">Зберегти</button><button type="button" class="gh" id="ppSkip">Пропустити</button></div>
-  </div>
 </div></section>
 <section class="band"><div class="wrap">
   <div id="note"></div>
@@ -468,6 +475,14 @@ legend{font-weight:800;padding:0 6px;font-size:14px}
 </form></dialog>
 
 
+<dialog id="ppDlg" class="sheet"><div>
+  <div class="dh2"><h2 style="font-size:24px">Скільки ти прочитав?</h2><button type="button" class="x" id="ppSkip" aria-label="Пропустити">✕</button></div>
+  <p class="sm" id="ppTxt"></p>
+  <button type="button" id="ppMode" class="chip" style="justify-self:center">Ввести з клавіатури</button>
+  <div class="wheelbox" id="ppWheelBox"><div class="wsel"></div><div class="wheel" id="ppWheel" tabindex="0" aria-label="Сторінка"></div></div>
+  <label id="ppKey" hidden><span id="ppKeyL">Сторінка</span><input id="ppIn" type="number" min="0" inputmode="numeric"></label>
+  <button type="button" class="pri bigbtn" id="ppOk" aria-label="Зберегти">✓ Зберегти</button>
+</div></dialog>
 <div id="toast" role="status"></div>
 
 <script>
@@ -775,18 +790,37 @@ async function addSession(bookId,start,sec,manual,pTo){
   if(pTo!=null&&b)await setPage(b,pTo);
   return {s,mo};
 }
-function showPP(){const b=pend&&st.books[pend.bookId];$('pp').hidden=!b;if(!b)return;
-  $('ppTxt').textContent=(b.unit==='percent'?'Скільки відсотків прочитано? Було '+(b.page||0)+'%.':'На якій сторінці зупинився? Було '+(b.page||0)+(b.pages?' з '+b.pages:'')+'.');
-  $('ppIn').value=b.page||'';$('ppIn').focus()}
-$('ppOk').onclick=async()=>{const v=parseInt($('ppIn').value);const b=pend&&st.books[pend.bookId];
-  if(!b||!(v>=0)){$('ppIn').focus();return}
+const ROW=44;let wMax=0,wTimer=null;
+function wheelVal(){return Math.max(0,Math.min(wMax,Math.round($('ppWheel').scrollTop/ROW)))}
+function wheelMark(){const v=wheelVal();[...$('ppWheel').children].forEach((d,i)=>{const k=Math.abs(i-v);d.className=k===0?'on':k===1?'n1':k===2?'n2':'n3'})}
+function showPP(){const b=pend&&st.books[pend.bookId];if(!b)return;
+  const per=b.unit==='percent',t=total(b),last=b.page||0;
+  wMax=per?100:(t||Math.max(last+300,500));
+  $('ppTxt').textContent=(per?'Минулого разу: '+last+'%':'Минулого разу зупинився на сторінці '+last+(t?' з '+t:''))+'.';
+  $('ppKeyL').textContent=per?'Прочитано, %':'Сторінка';
+  const rows=[];for(let i=0;i<=wMax;i++)rows.push('<div data-w="'+i+'">'+(per?i+'%':'стор. '+i+(t?' <small>('+(Math.round(i/t*1000)/10).toString().replace('.',',')+'%)</small>':''))+'</div>');
+  $('ppWheel').innerHTML=rows.join('');
+  $('ppKey').hidden=true;$('ppWheelBox').hidden=false;$('ppMode').textContent='Ввести з клавіатури';$('ppIn').value=last||'';
+  $('ppDlg').showModal();
+  requestAnimationFrame(()=>{$('ppWheel').scrollTop=last*ROW;wheelMark()});
+}
+$('ppWheel').addEventListener('scroll',()=>{cancelAnimationFrame(wTimer);wTimer=requestAnimationFrame(wheelMark)},{passive:true});
+$('ppWheel').onclick=e=>{const d=e.target.closest('[data-w]');if(d)$('ppWheel').scrollTo({top:+d.dataset.w*ROW,behavior:'smooth'})};
+$('ppWheel').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();$('ppWheel').scrollTop=(wheelVal()+(e.key==='ArrowDown'?1:-1))*ROW}if(e.key==='Enter'){e.preventDefault();$('ppOk').click()}};
+$('ppMode').onclick=()=>{const kb=$('ppKey').hidden;
+  if(kb){$('ppIn').value=wheelVal();$('ppKey').hidden=false;$('ppWheelBox').hidden=true;$('ppMode').textContent='Вибрати прокруткою';$('ppIn').focus();$('ppIn').select()}
+  else{const v=Math.max(0,Math.min(wMax,parseInt($('ppIn').value)||0));$('ppKey').hidden=true;$('ppWheelBox').hidden=false;$('ppMode').textContent='Ввести з клавіатури';requestAnimationFrame(()=>{$('ppWheel').scrollTop=v*ROW;wheelMark()})}};
+$('ppOk').onclick=async()=>{const b=pend&&st.books[pend.bookId];if(!b){$('ppDlg').close();return}
+  const v=$('ppKey').hidden?wheelVal():parseInt($('ppIn').value);
+  if(!(v>=0)){$('ppIn').focus();return}
   if(total(b)&&v>total(b)){toast('Максимум '+total(b));return}
-  const {mo,id}=pend;pend=null;$('pp').hidden=true;
+  const {mo,id}=pend;pend=null;$('ppDlg').close();
   const arr=st.months[mo]||[],i=arr.findIndex(x=>x.id===id);
   if(i>=0){st.months[mo]=arr.map((x,j)=>j===i?{...x,pFrom:b.page||0,pTo:v}:x);await saveMonth(mo)}
   const before=b.page||0;await setPage(b,v);
   if(v>before)toast('+'+(v-before)+' '+unitW(b)+(total(b)?' · '+pct({...b,page:v})+'% книги':''))};
-$('ppSkip').onclick=()=>{pend=null;$('pp').hidden=true};
+$('ppSkip').onclick=()=>{pend=null;$('ppDlg').close()};
+$('ppDlg').addEventListener('cancel',()=>{pend=null});
 $('ppIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ppOk').click()}};
 async function startReading(id){
   if(st.active||!st.books[id])return;sel=id;
@@ -1080,7 +1114,7 @@ function note(m){$('note').textContent=m;$('note').style.display=m?'block':'none
 addEventListener('claude:export',e=>e.detail.setRows('#grid',Object.values(st.books).map(b=>{const s=bookStats(b.id);return{'Назва':b.title,'Автор':b.author||'','Статус':ST[b.status]||'','Оцінка':b.rating?String(b.rating):'','Прочитано':pct(b)===null?'':pct(b)+'%','Час читання':fmtMin(s.sec),'Теги':(b.tags||[]).join(', ')}})));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 if(isApp&&Plug().App)Plug().App.addListener('backButton',()=>{
-  if(dlg.open)dlg.close();else if($('serDlg').open)$('serDlg').close();else if($('pickDlg').open)$('pickDlg').close();else if(!$('bookView').hidden)closeBook();else if(!$('seriesView').hidden)closeSeries();else if(view!=='home')go('home');else Plug().App.exitApp()});
+  if($('ppDlg').open){pend=null;$('ppDlg').close()}else if(dlg.open)dlg.close();else if($('serDlg').open)$('serDlg').close();else if($('pickDlg').open)$('pickDlg').close();else if(!$('bookView').hidden)closeBook();else if(!$('seriesView').hidden)closeSeries();else if(view!=='home')go('home');else Plug().App.exitApp()});
 
 theme();
 const h0=location.hash.slice(1);
