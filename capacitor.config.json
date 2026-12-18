@@ -1,6 +1,6 @@
 {
   "appId": "com.tunuy.chytalka",
-  "appName": "Читалка",
+  "appName": "Книжкова нора",
   "webDir": "www",
   "android": { "allowMixedContent": false }
 }

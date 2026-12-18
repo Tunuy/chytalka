@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Читалка</title>
+<title>Книжкова нора</title>
 <meta name="claude:search" content="Особиста бібліотека і щоденник читання. Додаєш книги з обкладинкою, сторінками, тегами, оцінкою й відгуком, запускаєш таймер читання, ведеш нотатки й цитати, бачиш відсоток прочитаного, швидкість і скільки лишилось. Є стрік із заморозками, календар читання, річна статистика, мета на рік і резервна копія. Є цикли книг. Схоже на трекер читання або книжковий щоденник.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,800&family=Manrope:wght@400;600;800&display=swap">
@@ -55,7 +55,7 @@ label{display:grid;gap:4px;font-weight:600;font-size:10.5px;color:var(--mute)}
 /* header + nav */
 header.band{padding-block:14px;padding-top:max(14px,env(safe-area-inset-top,0px))}
 header .wrap{display:flex;align-items:center;gap:14px}
-header h1{font-size:21px;flex:1}
+header h1{font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:4px 14px 4px 6px;font-weight:800;min-height:44px}
 .pill svg{width:30px;height:30px}.pill b{font-size:15px}
 nav#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -263,7 +263,7 @@ legend{font-weight:800;padding:0 6px;font-size:10.5px}
 <body>
 <div id="scr">
 <header class="band"><div class="wrap">
-  <h1>Читалка</h1>
+  <h1>Книжкова нора</h1>
   <button class="thBtn" id="thBtn" aria-label="Змінити тему">◐</button>
   <button class="pill" id="pill" title="Стрік читання">
     <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3c2 7 10 11 10 21a10 10 0 0 1-20 0c0-5 3-8 5-10 0 4 2 6 4 6-2-6 0-12 1-17z" fill="#ff5d4d"/><path d="M20 20c1 3 5 5 5 9a5 5 0 0 1-10 0c0-3 2-5 3-6 0 2 1 3 2 3-1-2 0-4 0-6z" fill="#ffc94d"/></svg>
@@ -368,7 +368,7 @@ legend{font-weight:800;padding:0 6px;font-size:10.5px}
       <button class="danger" id="bkLoad">Замінити мої дані цією копією</button>
     </div>
   </fieldset>
-  <p class="sm" id="aboutTxt">Читалка</p>
+  <p class="sm" id="aboutTxt">Книжкова нора</p>
 </div></section></main>
 </div>
 
@@ -538,7 +538,7 @@ function lsSave(){if(mode!=='local')return;try{localStorage.setItem(LS,JSON.stri
 function applyState(v){st.goal=v.goal||20;st.yearGoal=v.yearGoal||24;st.theme=v.theme||'auto';st.band=v.band||'blue';st.remind=v.remind||{on:false,time:'21:00'};st.active=v.active||null;theme()}
 function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){st.books=d.books||{};st.notes=d.notes||{};st.series=d.series||{};st.months=d.months||{};applyState(d)}}catch{}}
 function goLocal(){if(mode!=='loading')return;mode='local';lsLoad();
-  if(!isApp)note('Дані зберігаються тільки в цьому браузері. Щоб вони були на всіх пристроях, відкрий Читалку на claude.ai, увійшовши в акаунт.');render()}
+  if(!isApp)note('Дані зберігаються тільки в цьому браузері. Щоб вони були на всіх пристроях, відкрий Книжкову нору на claude.ai, увійшовши в акаунт.');render()}
 const fail=e=>toast('Не вдалося зберегти: '+(e?.message||'помилка'));
 async function putDoc(col,o){st[col][o.id]=o;render();
   if(mode==='db'){const c={...o};delete c.id;try{await root.collection(col).doc(o.id).set(JSON.parse(JSON.stringify(c)))}catch(e){fail(e)}}else lsSave()}
@@ -608,7 +608,7 @@ function hue(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;retu
 function phHTML(b){return '<div class="ph" style="background:'+hue(b.title)+'"><b>'+esc(b.title)+'</b><i>'+esc(b.author||'')+'</i></div>'}
 function coverSrc(b){if(b.coverId)return '/_blob/'+encodeURIComponent(b.coverId);if(b.coverData&&b.coverData.startsWith('data:image/'))return b.coverData;if(b.coverUrl&&/^https:\/\//.test(b.coverUrl))return b.coverUrl;return ''}
 function coverHTML(b){
-  if(!b)return '<div class="ph" style="background:rgba(255,255,255,.12)"><b>Тут буде твоя книга</b><i>Читалка</i></div>';
+  if(!b)return '<div class="ph" style="background:rgba(255,255,255,.12)"><b>Тут буде твоя книга</b><i>Книжкова нора</i></div>';
   const src=coverSrc(b);
   return src?'<img alt="" loading="lazy" data-fb="'+esc(b.id||'')+'" src="'+esc(src)+'">':phHTML(b);
 }
@@ -764,7 +764,7 @@ function rMore(){
   const can=isApp&&Plug().LocalNotifications;
   $('remOn').disabled=!can;$('remTime').disabled=!can;
   $('remNote').textContent=can?'Нагадування прийде, навіть якщо застосунок закритий.':'Нагадування працюють у застосунку на Android.';
-  $('aboutTxt').textContent='Читалка · '+Object.keys(st.books).length+' книг · '+Object.keys(st.notes).length+' нотаток'+(mode==='local'?' · дані на цьому пристрої':mode==='db'?' · дані в акаунті':'');
+  $('aboutTxt').textContent='Книжкова нора · '+Object.keys(st.books).length+' книг · '+Object.keys(st.notes).length+' нотаток'+(mode==='local'?' · дані на цьому пристрої':mode==='db'?' · дані в акаунті':'');
 }
 /* ---------- book page ---------- */
 function openBook(id){if(!st.books[id])return;openId=id;
@@ -922,7 +922,7 @@ $('setYear').onchange=e=>{const v=Math.max(1,Math.min(500,parseInt(e.target.valu
 async function schedule(){const LN=Plug().LocalNotifications;if(!LN)return;
   try{await LN.cancel({notifications:[{id:7}]})}catch{}
   if(!st.remind.on)return;
-  const p=await LN.requestPermissions();if(p.display!=='granted'){st.remind={...st.remind,on:false};saveState();toast('Дозволь сповіщення для Читалки в налаштуваннях телефону');return}
+  const p=await LN.requestPermissions();if(p.display!=='granted'){st.remind={...st.remind,on:false};saveState();toast('Дозволь сповіщення для Книжкової нори в налаштуваннях телефону');return}
   const[h,m]=(st.remind.time||'21:00').split(':').map(Number);
   await LN.schedule({notifications:[{id:7,title:'Час почитати',body:'Кілька сторінок сьогодні, і стрік живе далі.',schedule:{on:{hour:h,minute:m},allowWhileIdle:true}}]});
 }
@@ -942,7 +942,7 @@ function backup(){return JSON.stringify({app:'chytalka',v:2,books:Object.fromEnt
 $('bkCopy').onclick=()=>copy(backup(),'Копію скопійовано. Встав її в нотатки.');
 $('bkShow').onclick=()=>{$('bkBox').hidden=!$('bkBox').hidden};
 $('bkLoad').onclick=async e=>{const x=e.currentTarget;let d;
-  try{d=JSON.parse($('bkIn').value);if(d.app!=='chytalka'||typeof d.books!=='object'||typeof d.months!=='object')throw 0}catch{toast('Це не схоже на копію Читалки');return}
+  try{d=JSON.parse($('bkIn').value);if(d.app!=='chytalka'||typeof d.books!=='object'||typeof d.months!=='object')throw 0}catch{toast('Це не схоже на копію Книжкової нори');return}
   if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Точно? Поточні дані буде замінено';return}
   x.dataset.sure='';x.textContent='Замінити мої дані цією копією';
   const nb=Object.fromEntries(Object.entries(d.books).map(([id,b])=>[id,{...b,id}])),nn=Object.fromEntries(Object.entries(d.notes||{}).map(([id,n])=>[id,{...n,id}])),nsr=Object.fromEntries(Object.entries(d.series||{}).map(([id,n])=>[id,{...n,id}]));
@@ -984,7 +984,7 @@ $('svDel').onclick=e=>{const x=e.currentTarget;if(x.dataset.sure!=='1'){x.datase
   x.dataset.sure='';x.textContent='Видалити цикл';const id=serId;closeSeries();
   seriesBooks(id).forEach(b=>saveBook({...b,seriesId:'',seriesNo:''}));rmDoc('series',id);toast('Цикл видалено')};
 function rPick(){const q=$('pickQ').value.trim().toLowerCase();
-  const list=Object.values(st.books).filter(b=>b.seriesId!==serId&&(!q||(b.title+' '+(b.author||'')).toLowerCase().includes(q))).sort((a,b)=>a.title.localeCompare(b.title,'uk'));
+  const list=Object.values(st.books).filter(b=>b.seriesId!==serId&&(!q||(b.title+' '+(b.author||'')).toLowerCase().includes(q))).sort((a,b)=>(a.created||0)-(b.created||0));
   $('pickList').innerHTML=list.map(b=>'<label class="pickrow"><input type="checkbox" value="'+esc(b.id)+'"><div class="cov mini">'+coverHTML(b)+'</div><span>'+esc(b.title)+'<br><span class="sm">'+esc(b.author||'')+(b.seriesId&&serName(b.seriesId)?' · зараз у «'+esc(serName(b.seriesId))+'»':'')+'</span></span></label>').join('')||'<p class="sm">Немає книг, які можна додати.</p>'}
 $('svAdd').onclick=()=>{$('pickQ').value='';rPick();$('pickDlg').showModal()};
 $('pickQ').oninput=rPick;$('pickClose').onclick=()=>$('pickDlg').close();
@@ -1097,12 +1097,25 @@ async function lookup(kind,q){
   const gb=async(q,lang)=>{const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&langRestrict='+lang+'&q='+encodeURIComponent(q));if(!r.ok)throw 0;return (await r.json()).items||[]};
   try{
     const okT=t=>!!t&&(cyr(t)||!/[a-z]/i.test(t));
+    const WD='https://www.wikidata.org/w/api.php?format=json&origin=*&';
+    const wdT=async()=>{const uk=/[іїєґ]/i.test(q),langs=uk?['uk','ru']:['ru','uk'];
+      const srch=await Promise.all(langs.map(l=>fetch(WD+'action=wbsearchentities&type=item&limit=20&language='+l+'&uselang='+l+'&search='+encodeURIComponent(q)).then(r=>r.ok?r.json():{search:[]})));
+      const ids=[...new Set(srch.flatMap(x=>(x.search||[]).map(i=>i.id)))].slice(0,40);if(!ids.length)return[];
+      const ent=(await (await fetch(WD+'action=wbgetentities&props=labels|claims&languages=uk|ru|en&ids='+ids.join('|'))).json()).entities||{};
+      const val=(e,p)=>((e.claims||{})[p]||[]).map(c=>c.mainsnak&&c.mainsnak.datavalue&&c.mainsnak.datavalue.value).filter(Boolean);
+      const books=ids.map(id=>ent[id]).filter(e=>e&&val(e,'P50').length&&!val(e,'P31').some(v=>v.id==='Q13442814'));
+      const auIds=[...new Set(books.flatMap(e=>val(e,'P50').slice(0,1).map(v=>v.id)))];
+      const au=auIds.length?(await (await fetch(WD+'action=wbgetentities&props=labels&languages=uk|ru|en&ids='+auIds.slice(0,50).join('|'))).json()).entities||{}:{};
+      const lab=e=>{const L=e&&e.labels||{};for(const l of langs)if(L[l])return L[l].value;return ''};
+      return books.map(e=>{const t=lab(e);const a=val(e,'P50')[0];const pd=val(e,'P577')[0];
+        return t?{title:t,author:lab(au[a&&a.id]),pages:parseInt((val(e,'P1104')[0]||{}).amount)||0,year:pd&&pd.time?pd.time.slice(1,5):'',publisher:'',cover:''}:null}).filter(Boolean)};
     const olT=()=>ol('https://openlibrary.org/search.json?limit=20&lang=uk&fields=title,author_name,cover_i,number_of_pages_median,first_publish_year,publisher,editions,editions.title,editions.language,editions.cover_i,editions.number_of_pages,editions.publisher&q='+encodeURIComponent(q));
     const olA=()=>ol('https://openlibrary.org/search/authors.json?limit=10&q='+encodeURIComponent(q));
     if(kind==='t'){
-      const res=await Promise.allSettled([gb(q,'uk'),gb(q,'ru'),olT()]);netOk=res.some(r=>r.status==='fulfilled')||netOk===true;
+      const res=await Promise.allSettled([gb(q,'uk'),gb(q,'ru'),olT(),wdT()]);netOk=res.some(r=>r.status==='fulfilled')||netOk===true;
       const seen=new Set(),cyrAu={};
       const add=x=>{const k=(x.title+'|'+x.author).toLowerCase();if(seen.has(k)||out.length>=10)return;seen.add(k);out.push(x)};
+      if(res[3].status==='fulfilled')res[3].value.forEach(x=>{if(okT(x.title)&&out.length<6)add(x)});
       for(const it of [res[0],res[1]].flatMap(r=>r.status==='fulfilled'?r.value:[])){const v=it.volumeInfo||{};if(!['uk','ru'].includes(v.language)||!okT(v.title))continue;
         const au=(v.authors||[])[0]||'';if(cyr(au))cyrAu[v.title.toLowerCase()]=au;
         const img=(v.imageLinks&&(v.imageLinks.thumbnail||v.imageLinks.smallThumbnail)||'').replace('http:','https:').replace('&edge=curl','');

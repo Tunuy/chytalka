@@ -67,7 +67,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: Читалка 1.0.${{ github.run_number }}
+          name: Книжкова нора 1.0.${{ github.run_number }}
           body: Встанови chytalka.apk на Android. Нова версія ставиться поверх старої, дані зберігаються.
           files: chytalka.apk
           make_latest: true
