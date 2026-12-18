@@ -771,7 +771,7 @@ function rBook(){
   const avg=dl.length?Math.round(dl.reduce((a,[,v])=>a+v,0)/dl.length):0;
   $('trDays').innerHTML=dl.length?'<div class="trd"><span>У середньому</span><b>'+avg+' '+unitW(b)+'</b></div>'+dl.slice(0,10).map(([d,v])=>'<div class="trd"><span>'+(d===today()?'Сьогодні':fmtD(d))+'</span><b>'+v+' '+unitW(b)+'</b></div>').join(''):'<p class="sm">Тут з\'явиться, скільки сторінок ти читаєш щодня. Після кожного читання вкажи сторінку, на якій зупинився.</p>';
   const act=st.active?.bookId===b.id;
-  $('bvRead').textContent='Почати читання';$('bvRead').hidden=!!act;$('bvRead').disabled=!!st.active&&!act;
+  $('bvRead').textContent='Почати читання';$('bvRead').hidden=!!act||b.status==='reading';$('bvRead').disabled=!!st.active&&!act;
   $('bvDone').hidden=b.status==='done';$('bvReread').hidden=b.status!=='done';
   $('nType').innerHTML=Object.entries(NT).map(([k,v])=>'<button class="chip" data-nt="'+k+'" aria-pressed="'+(nTypeSel===k)+'">'+v[0]+'</button>').join('');
   const ns=Object.values(st.notes).filter(n=>n.bookId===b.id).sort((a,c)=>(+a.page||0)-(+c.page||0)||(a.created||0)-(c.created||0));
