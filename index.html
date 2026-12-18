@@ -397,17 +397,6 @@ legend{font-weight:800;padding:0 6px;font-size:14px}
       </div>
       <div class="notes" id="bvNotes" style="margin-top:12px"></div>
     </div>
-    <div class="sec">
-      <h3>Сесії</h3>
-      <div class="slist" id="bvSess" style="margin-top:6px"></div>
-      <p class="sm" style="margin:12px 0 6px">Забув увімкнути таймер? Додай сесію вручну.</p>
-      <div class="g3" style="align-items:end">
-        <label>Дата<input id="mDate" type="date"></label>
-        <label>Хвилин<input id="mMin" type="number" min="1" max="600" value="20"></label>
-        <label id="mPageL">До сторінки<input id="mPage" type="number" min="0" inputmode="numeric"></label>
-        <button id="mAdd">Додати сесію</button>
-      </div>
-    </div>
     <div class="sec"><button class="danger" id="bvDel">Видалити книгу</button></div>
   </div></div>
 </div>
@@ -745,7 +734,7 @@ function rMore(){
 /* ---------- book page ---------- */
 function openBook(id){if(!st.books[id])return;openId=id;
   const b=st.books[id];$('bookView').hidden=false;$('bookView').scrollTop=0;document.body.style.overflow='hidden';
-  $('nText').value='';$('nPage').value='';$('mPage').value='';$('mDate').value=today();$('mDate').max=today();
+  $('nText').value='';$('nPage').value='';
   rBook();}
 function closeBook(){openId=null;$('bookView').hidden=true;if($('seriesView').hidden)document.body.style.overflow='';render()}
 function setVal(id,v){const e=$(id);if(document.activeElement!==e)e.value=v??''}
@@ -761,7 +750,6 @@ function rBook(){
   $('trPagesL').textContent=b.unit==='percent'?'прочитано':'сторінок прочитано';
   $('trPct').textContent=p===null?'—':p+'%';$('trBar').style.width=(p||0)+'%';
   $('bvPLbl').textContent=b.unit==='percent'?'Прочитано, %':'Я на сторінці';setVal('bvPage',b.page||'');
-  $('mPageL').firstChild.textContent=b.unit==='percent'?'До, %':'До сторінки';
   const pd={};sessions().forEach(x=>{if(x.bookId===b.id&&x.pTo>x.pFrom)pd[x.day]=(pd[x.day]||0)+x.pTo-x.pFrom});
   const dl=Object.entries(pd).sort((x,y)=>y[0].localeCompare(x[0]));
   const avg=dl.length?Math.round(dl.reduce((a,[,v])=>a+v,0)/dl.length):0;
@@ -772,7 +760,6 @@ function rBook(){
   $('nType').innerHTML=Object.entries(NT).map(([k,v])=>'<button class="chip" data-nt="'+k+'" aria-pressed="'+(nTypeSel===k)+'">'+v[0]+'</button>').join('');
   const ns=Object.values(st.notes).filter(n=>n.bookId===b.id).sort((a,c)=>(+a.page||0)-(+c.page||0)||(a.created||0)-(c.created||0));
   $('bvNotes').innerHTML=ns.map(n=>noteHTML(n,false)).join('');
-  $('bvSess').innerHTML=sessions().filter(x=>x.bookId===b.id).slice(0,20).map(srow).join('')||'<p class="sm">Ще жодної сесії.</p>';
 }
 /* ---------- actions ---------- */
 async function setPage(b,v){const nb={...b,page:v};
@@ -871,13 +858,6 @@ async function addSessionPagesOnly(b,from,to){const k=today(),mo=k.slice(0,7);st
 $('nAdd').onclick=()=>{const t=$('nText').value.trim();if(!t){$('nText').focus();return}
   const p=$('nPage').value;putDoc('notes',{id:nid(),bookId:openId,type:nTypeSel,text:t,page:p===''?null:parseInt(p),day:today(),created:Date.now()});
   $('nText').value='';$('nPage').value='';toast('Нотатку додано')};
-$('mAdd').onclick=async()=>{
-  const k=$('mDate').value,m=parseInt($('mMin').value),b=st.books[openId];
-  if(!k||!(m>0)){toast('Вкажи дату і хвилини');return}
-  if(k>today()){toast('Дата не може бути в майбутньому');return}
-  const pg=$('mPage').value===''?null:parseInt($('mPage').value);
-  if(pg!=null&&total(b)&&pg>total(b)){toast('Максимум '+total(b));return}
-  const d=pk(k);d.setHours(12);await addSession(openId,d.getTime(),m*60,true,pg);$('mPage').value='';toast('Сесію додано')};
 $('bvDel').onclick=e=>{const x=e.currentTarget;if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Точно видалити? Сесії залишаться в статистиці';return}
   x.dataset.sure='';x.textContent='Видалити книгу';const id=openId;closeBook();rmDoc('books',id);
   Object.values(st.notes).filter(n=>n.bookId===id).forEach(n=>rmDoc('notes',n.id));toast('Книгу видалено')};
