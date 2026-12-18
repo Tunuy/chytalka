@@ -1097,14 +1097,19 @@ async function lookup(kind,q){
   const gb=async(q,lang)=>{const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&langRestrict='+lang+'&q='+encodeURIComponent(q));if(!r.ok)throw 0;return (await r.json()).items||[]};
   try{
     if(kind==='t'){
-      const res=await Promise.allSettled([gb('intitle:'+q,'uk'),gb('intitle:'+q,'ru'),gb(q,'uk'),gb(q,'ru')]);
+      const res=await Promise.allSettled([gb(q,'uk'),gb(q,'ru')]);
       const items=res.flatMap(r=>r.status==='fulfilled'?r.value:[]);
       const seen=new Set();
       for(const it of items){const v=it.volumeInfo||{};if(!['uk','ru'].includes(v.language)||!cyr(v.title))continue;
         const t=v.title+(v.subtitle&&v.subtitle.length<40?'. '+v.subtitle:''),au=(v.authors||[])[0]||'',k=(t+'|'+au).toLowerCase();if(seen.has(k))continue;seen.add(k);
         const img=(v.imageLinks&&(v.imageLinks.thumbnail||v.imageLinks.smallThumbnail)||'').replace('http:','https:').replace('&edge=curl','');
         out.push({title:t,author:au,pages:v.pageCount||0,year:(v.publishedDate||'').slice(0,4),publisher:v.publisher||'',cover:img,note:v.language==='uk'?'укр':'рос'});if(out.length>=8)break}
-      if(!out.length&&res.every(r=>r.status==='rejected'))throw 0;
+      if(!out.length){try{
+        const j=await ol('https://openlibrary.org/search.json?limit=20&lang=uk&fields=title,author_name,cover_i,number_of_pages_median,first_publish_year,publisher,editions,editions.title,editions.language,editions.cover_i,editions.number_of_pages,editions.publisher&q='+encodeURIComponent(q));
+        for(const d of j.docs||[]){const e=(d.editions&&d.editions.docs||[]).find(x=>cyr(x.title)&&(x.language||[]).some(l=>l==='ukr'||l==='rus'))||(d.editions&&d.editions.docs||[]).find(x=>cyr(x.title));
+          const t=e?e.title:cyr(d.title)?d.title:'';if(!t)continue;const au=(d.author_name||[]).find(cyr)||(d.author_name||[])[0]||'',k=(t+'|'+au).toLowerCase();if(seen.has(k))continue;seen.add(k);
+          const ci=(e&&e.cover_i)||d.cover_i;out.push({title:t,author:au,pages:(e&&e.number_of_pages)||d.number_of_pages_median||0,year:d.first_publish_year||'',publisher:((e&&e.publisher)||d.publisher||[])[0]||'',cover:ci?'https://covers.openlibrary.org/b/id/'+ci+'-L.jpg':''});if(out.length>=8)break}
+        }catch(e){if(res.every(r=>r.status==='rejected'))throw e}}
     }else{
       const res=await Promise.allSettled([gb('inauthor:'+q,'uk'),gb('inauthor:'+q,'ru')]);
       const seen=new Set();
@@ -1113,7 +1118,10 @@ async function lookup(kind,q){
           if(!au.toLowerCase().split(/\s+/).some(w=>q.toLowerCase().split(/\s+/).some(x=>w.startsWith(x.slice(0,3)))))continue;
           seen.add(au.toLowerCase());out.push({author:au,note:cyr(v.title)?v.title:''})}
         if(out.length>=6)break}
-      if(!out.length&&res.every(r=>r.status==='rejected'))throw 0;
+      if(!out.length){try{
+        const j=await ol('https://openlibrary.org/search/authors.json?limit=10&q='+encodeURIComponent(q));
+        for(const d of j.docs||[]){const nm=cyr(d.name)?d.name:(d.alternate_names||[]).find(cyr);if(!nm||seen.has(nm.toLowerCase()))continue;seen.add(nm.toLowerCase());out.push({author:nm,note:cyr(d.top_work)?d.top_work:''});if(out.length>=6)break}
+        }catch(e){if(res.every(r=>r.status==='rejected'))throw e}}
     }
   }catch{
     if(!sample)return null;
