@@ -171,6 +171,10 @@ dialog form,dialog>div{padding:20px;display:grid;gap:12px}
 .dh2{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .drow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}
 .drow .cov{box-shadow:none}
+.covs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}
+.covs button{flex:none;width:76px;aspect-ratio:2/3;padding:0;border-radius:4px 8px 8px 4px;overflow:hidden;background:var(--card);border:3px solid transparent}
+.covs button[aria-pressed=true]{border-color:var(--acc)}
+.covs img{width:100%;height:100%;object-fit:cover;display:block}
 .sugg{display:flex;flex-wrap:wrap;gap:6px}
 .sugg button{font-weight:600;min-height:36px;padding:4px 12px;border-radius:99px;font-size:14px;text-align:left}
 .inline{display:flex;gap:8px;align-items:end}.inline>button{flex:none}
@@ -408,6 +412,7 @@ legend{font-weight:800;padding:0 6px;font-size:14px}
   <div class="drow">
     <div><div class="cov" id="fCov"></div>
       <label style="margin-top:8px"><span style="display:grid;place-items:center;min-height:40px;border-radius:10px;cursor:pointer;background:var(--card);color:var(--ink);font-weight:800">Обкладинка</span><input id="fFile" type="file" accept="image/*" hidden></label>
+      <button type="button" id="fWeb" style="margin-top:6px;width:100%;font-size:14px;padding:0 6px">З інтернету</button>
       <button type="button" id="fNoCov" class="x" style="font-size:13px;width:100%" hidden>Прибрати</button>
     </div>
     <div style="display:grid;gap:10px">
@@ -417,6 +422,7 @@ legend{font-weight:800;padding:0 6px;font-size:14px}
       <div class="sugg" id="sgA"></div>
     </div>
   </div>
+  <div id="covPick" hidden><p class="sm" id="covMsg"></p><div class="covs" id="covRow"></div></div>
   <div class="g2">
     <label>Статус<select id="fStatus"></select></label>
     <label>Формат<select id="fFormat"><option value="paper">Паперова</option><option value="ebook">Електронна</option><option value="audio">Аудіокнига</option></select></label>
@@ -565,7 +571,10 @@ function coverHTML(b){
   const src=coverSrc(b);
   return src?'<img alt="" loading="lazy" data-fb="'+esc(b.id||'')+'" src="'+esc(src)+'">':phHTML(b);
 }
-document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.fb!==undefined){const b=st.books[t.dataset.fb]||{title:$('fTitle').value||'?',author:''};t.outerHTML=phHTML(b)}},true);
+document.addEventListener('error',e=>{const t=e.target;
+  if(t.tagName==='IMG'&&t.src.includes('fife=w')){t.src=t.src.replace(/&fife=w\d+/,'&zoom=1');return}
+  if(t.tagName==='IMG'&&t.dataset.pick!==undefined){t.closest('button')?.remove();return}
+  if(t.tagName==='IMG'&&t.dataset.fb!==undefined){const b=st.books[t.dataset.fb]||{title:$('fTitle').value||'?',author:''};t.outerHTML=phHTML(b)}},true);
 function shrink(file,max){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
   img.onload=()=>{const r=Math.min(1,max/img.width),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res({blob:b,url:c.toDataURL('image/jpeg',.8)}):rej(),'image/jpeg',.85)};
@@ -903,8 +912,8 @@ function openDlg(id){
   v('fTitle',b?.title);v('fAuthor',b?.author);$('fStatus').value=b?.status||'want';v('fFormat',b?.format||'paper');v('fUnit',b?.unit||'pages');
   v('fPages',b?.pages||'');v('fPage',b?.page||'');v('fSeries',b?.series);v('fTags',(b?.tags||[]).join(', '));
   v('fStart',b?.startDate);v('fEnd',b?.endDate);v('fLoanFrom',b?.loanFrom);v('fLoanDue',b?.loanDue);v('fBuyWhere',b?.buyWhere);v('fBuyPrice',b?.buyPrice);
-  dlg.dataset.coverUrl=b?.coverUrl||'';
-  $('sgT').innerHTML='';$('sgA').innerHTML='';unitUI();fProg();tagSug();covPrev();
+  dlg.dataset.coverUrl=b?.coverUrl||'';dlg.dataset.dropOwn='';
+  $('sgT').innerHTML='';$('sgA').innerHTML='';$('covPick').hidden=true;$('covRow').innerHTML='';unitUI();fProg();tagSug();covPrev();
   dlg.showModal();if(!b)$('fTitle').focus();
 }
 function unitUI(){const p=$('fUnit').value==='percent';$('fPagesL').hidden=p;$('fPageLbl').textContent=p?'Прочитано, %':'Прочитав до сторінки'}
@@ -923,7 +932,7 @@ function covPrev(){
 }
 $('dClose').onclick=()=>dlg.close();
 $('fFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{newCover=await shrink(f,600);covPrev()}catch{toast('Не вдалося відкрити зображення')}e.target.value=''};
+  try{newCover=await shrink(f,600);dlg.dataset.dropOwn='';$('covRow').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));covPrev()}catch{toast('Не вдалося відкрити зображення')}e.target.value=''};
 $('fNoCov').onclick=()=>{newCover='none';dlg.dataset.coverUrl='';covPrev()};
 $('fTitle').addEventListener('input',()=>{if(!newCover)covPrev();suggest('t')});
 $('fAuthor').addEventListener('input',()=>{if(!newCover)covPrev();suggest('a')});
@@ -942,6 +951,7 @@ $('form').onsubmit=async e=>{
   if(b.status==='reading'&&!b.startDate)b.startDate=today();
   $('fSave').disabled=true;
   try{
+    if(dlg.dataset.dropOwn==='1'&&!newCover){delete b.coverId;delete b.coverData}
     if(newCover==='none'){delete b.coverId;delete b.coverData;b.coverUrl=''}
     else if(newCover){
       if(mode==='db'&&assets){const r=await assets.upload(newCover.blob);b.coverId=r.id;delete b.coverData}
@@ -953,6 +963,36 @@ $('form').onsubmit=async e=>{
   if(!old)sel=b.id;
   await saveBook(b);dlg.close();toast(old?'Збережено':'Книгу додано');
 };
+/* cover variants from Open Library + Google Books */
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+async function coverOptions(title,author){
+  const out=[],seen=new Set(),add=(thumb,full)=>{if(full&&!seen.has(full)){seen.add(full);out.push({thumb,full})}};
+  const ol=id=>['https://covers.openlibrary.org/b/id/'+id+'-M.jpg?default=false','https://covers.openlibrary.org/b/id/'+id+'-L.jpg?default=false'];
+  const tasks=[
+    (async()=>{const j=await getJSON('https://openlibrary.org/search.json?limit=6&fields=key,cover_i&title='+encodeURIComponent(title)+(author?'&author='+encodeURIComponent(author):''));
+      const docs=j.docs||[];docs.forEach(d=>d.cover_i&&add(...ol(d.cover_i)));
+      const w=docs.find(d=>d.key);if(w){const e=await getJSON('https://openlibrary.org'+w.key+'/editions.json?limit=60');(e.entries||[]).forEach(x=>(x.covers||[]).filter(c=>c>0).slice(0,1).forEach(c=>add(...ol(c))))}})(),
+    (async()=>{const q='intitle:'+title+(author?'+inauthor:'+author:'');const j=await getJSON('https://www.googleapis.com/books/v1/volumes?maxResults=30&printType=books&q='+encodeURIComponent(q));
+      (j.items||[]).forEach(it=>{const t=it.volumeInfo?.imageLinks?.thumbnail;if(t){const u=t.replace(/^http:/,'https:').replace('&edge=curl','');add(u,u.replace(/&zoom=\d/,'')+'&fife=w480')}})})()];
+  const res=await Promise.allSettled(tasks);
+  return{list:out.slice(0,30),ok:res.some(x=>x.status==='fulfilled')};
+}
+let covSeq=0;
+async function showCovers(){
+  const title=$('fTitle').value.trim(),author=$('fAuthor').value.trim();
+  if(!title){toast('Спершу впиши назву');$('fTitle').focus();return}
+  const my=++covSeq;$('covPick').hidden=false;$('covRow').innerHTML='';$('covMsg').textContent='Шукаю обкладинки…';
+  const {list,ok}=await coverOptions(title,author);if(my!==covSeq)return;
+  if(!ok){$('covMsg').textContent=isApp?'Немає з\'єднання з інтернетом.':'Пошук обкладинок працює в застосунку на Android. Тут можна завантажити фото.';return}
+  if(!list.length){$('covMsg').textContent='Обкладинок не знайшов. Спробуй уточнити назву або автора.';return}
+  $('covMsg').textContent='Вибери обкладинку ('+list.length+')';
+  $('covRow').innerHTML=list.map((c,i)=>'<button type="button" data-ci="'+i+'" aria-pressed="'+(dlg.dataset.coverUrl===c.full)+'" aria-label="Обкладинка '+(i+1)+'"><img alt="" loading="lazy" data-pick src="'+esc(c.thumb)+'"></button>').join('');
+  $('covRow').onclick=e=>{const b=e.target.closest('[data-ci]');if(!b)return;const c=list[+b.dataset.ci];
+    newCover=null;dlg.dataset.coverUrl=c.full;dlg.dataset.dropOwn='1';
+    $('covRow').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    $('fCov').innerHTML='<img alt="" src="'+esc(c.full)+'">';$('fNoCov').hidden=false};
+}
+$('fWeb').onclick=showCovers;
 $('addBtn').onclick=()=>openDlg(null);
 
 /* ---------- lookups: Open Library first, Claude as fallback ---------- */
@@ -989,7 +1029,7 @@ async function runSuggest(kind){
       if(kind==='t'){$('fTitle').value=x.title;if(x.author)$('fAuthor').value=x.author;if(x.pages&&!$('fPages').value){$('fPages').value=x.pages;fProg()}
         if(x.cover&&!newCover){const cur=editId&&st.books[editId];if(!cur||!(cur.coverId||cur.coverData))dlg.dataset.coverUrl=x.cover}}
       else $('fAuthor').value=x.author;
-      box.innerHTML='';if(!newCover)covPrev()};
+      box.innerHTML='';if(!newCover)covPrev();if(kind==='t'&&olOk)showCovers()};
   }catch(e){box.innerHTML='<span class="sm">'+(e?.code==='rate_limited'?'Забагато запитів, спробуй за хвилину.':'Не вдалося знайти. Впиши вручну.')+'</span>'}
 }
 function suggest(kind){clearTimeout(timers[kind]);
