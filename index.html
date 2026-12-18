@@ -166,7 +166,7 @@ dialog.sheet{margin:auto auto 0;width:min(560px,100vw);max-width:100vw;border-ra
 .dots i.on{background:#fff;width:22px;border-radius:99px}
 /* series folders */
 .serBtn{width:100%;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;min-height:60px;padding:0 18px;border-radius:16px;background:var(--card);text-align:left}.serBtn b{font:800 15px/1.1 Literata,Georgia,serif}.serBtn span{color:var(--mute);font-weight:600;font-size:12px}.serBtn i{font-style:normal;font-size:22px;color:var(--mute)}
-.rate{display:flex;justify-content:space-between;margin:6px 2px 0}.rate i{font-style:normal;font-size:17px;line-height:1;color:var(--line);cursor:pointer;padding:2px}.rate i.on{color:var(--star)}
+.book.rated{background:var(--card);border-radius:14px;padding:6px 4px 8px 6px;text-align:center}.crow{display:flex;gap:2px;align-items:center}.crow .cov{flex:1}.rate{display:flex;flex-direction:column;gap:1px;flex:none}.rate i{font-style:normal;font-size:16px;line-height:1;color:var(--mute);cursor:pointer;padding:1px 2px}.rate i.on{color:var(--star)}.lib3 .book.rated .tag,.book.rated .prog{display:none}.book.rated .t{margin-top:6px}
 .ser{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .sf{background:var(--card);border-radius:18px;padding:14px;text-align:left;display:grid;gap:4px;align-content:start;font-weight:400;min-height:0}
 .sf b{font-weight:800;line-height:1.2}
@@ -628,8 +628,9 @@ $('thBtn').onclick=()=>{const dk=st.theme==='dark'||(st.theme==='auto'&&matchMed
 /* ---------- render ---------- */
 function bookCard(b,small){const s=bookStats(b.id),p=pct(b);
   const loan='';
-  return '<button class="book" data-id="'+esc(b.id)+'"><div class="cov'+(small?' mini':'')+'">'+loan+'<span class="tag '+esc(b.status)+'">'+(STS[b.status]||'')+'</span>'+coverHTML(b)+'</div>'
-  +(b.status==='done'?'<span class="rate" aria-label="Оцінка">'+[1,2,3,4,5].map(i=>'<i data-rate="'+i+'" class="'+(i<=Math.round(b.rating||0)?'on':'')+'" role="button" aria-label="'+i+' з 5">★</i>').join('')+'</span>':'')
+  const dn=b.status==='done'&&!small;
+  return '<button class="book'+(dn?' rated':'')+'" data-id="'+esc(b.id)+'">'+(dn?'<div class="crow">':'')+'<div class="cov'+(small?' mini':'')+'">'+loan+'<span class="tag '+esc(b.status)+'">'+(STS[b.status]||'')+'</span>'+coverHTML(b)+'</div>'
+  +(dn?'<span class="rate" aria-label="Оцінка">'+[1,2,3,4,5].map(i=>'<i data-rate="'+i+'" class="'+(i<=Math.round(b.rating||0)?'on':'')+'" role="button" aria-label="'+i+' з 5">'+(i<=Math.round(b.rating||0)?'★':'☆')+'</i>').join('')+'</span></div>':'')
   +'<span class="t">'+esc(b.title)+'</span><span class="a">'+esc(b.author||'Автор невідомий')+'</span>'
   +(p!==null?'<div class="prog"><i style="width:'+p+'%"></i></div>':'')
   +'<span class="m">'+(b.rating?'<span class="stars">'+starsTxt(b.rating)+'</span> ':'')+(p!==null?'<span class="pct">'+p+'%</span> · ':'')+(s.n?fmtMin(s.sec):'ще не читав')+'</span></button>'}
