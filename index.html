@@ -700,7 +700,7 @@ function statsTop(){
 function srow(s){const b=st.books[s.bookId],d=new Date(s.start);
   return '<div class="srow"><span><b>'+esc(b?b.title:'Видалена книга')+'</b><br><span class="sm">'+d.getDate()+' '+MON[d.getMonth()]+(s.manual?' · вручну':' · '+pad(d.getHours())+':'+pad(d.getMinutes()))+(s.pTo!=null&&s.pFrom!=null&&s.pTo>s.pFrom?' · +'+(s.pTo-s.pFrom)+' '+unitW(b):'')+'</span></span><b>'+fmtMin(s.sec)+'</b><button class="x" data-del="'+esc(s.id)+'" aria-label="Видалити сесію">✕</button></div>'}
 function heat(days,frozen,td,imp=new Set()){
-  const W=Math.max(10,Math.min(20,Math.floor(($('heat').parentElement.clientWidth||600)/20))),now=new Date(),dow=(now.getDay()+6)%7,start=addD(now,-dow-7*(W-1));
+  const cy=new Date().getFullYear(),now=stYear===cy?new Date():new Date(stYear,11,31),W=Math.max(10,Math.min(20,Math.floor(($('heat').parentElement.clientWidth||600)/20))),dow=(now.getDay()+6)%7,start=addD(now,-dow-7*(W-1));
   let h='',m='',lastM=-1;
   for(let w=0;w<W;w++){const mm=addD(start,w*7).getMonth();m+='<span>'+(mm!==lastM?MON[mm]:'')+'</span>';lastM=mm;
     for(let i=0;i<7;i++){const d=addD(start,w*7+i),k=dk(d),s=days[k]||0;
