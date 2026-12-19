@@ -764,7 +764,7 @@ function rMore(){
   $('setBand').innerHTML=Object.entries(BANDS).map(([k,c])=>'<button data-sw="'+k+'" aria-pressed="'+(st.band===k)+'" style="background:'+c+'" aria-label="Колір '+k+'"></button>').join('');
   if(document.activeElement!==$('setGoal'))$('setGoal').value=st.goal;
   if(document.activeElement!==$('impN'))$('impN').value=st.imp?.n||'';
-  $('impTxt').textContent=st.imp?.n>0?'Перенесено '+st.imp.n+' '+plural(st.imp.n,'день','дні','днів')+' вогника, до '+fmtD(st.imp.to)+' включно. Вони зафарбовані в активності, але без часу й сторінок. 0 скасує перенесення.':'Якщо в тебе вже є стрік з іншого застосунку, впиши кількість днів. Останні дні по сьогодні включно зафарбуються в активності.';
+  $('impTxt').textContent=st.imp?.n>0?'Перенесено '+st.imp.n+' '+plural(st.imp.n,'день','дні','днів')+' вогника, до '+fmtD(st.imp.to)+' включно. Сьогоднішнє читання додасться зверху. Вони зафарбовані в активності, але без часу й сторінок. 0 скасує перенесення.':'Якщо в тебе вже є стрік з іншого застосунку, впиши, скільки днів було до сьогодні. Сьогоднішнє читання додасться зверху.';
   if(document.activeElement!==$('setYear'))$('setYear').value=st.yearGoal;
   $('remOn').checked=!!st.remind.on;if(document.activeElement!==$('remTime'))$('remTime').value=st.remind.time||'21:00';
   const can=isApp&&Plug().LocalNotifications;
@@ -923,7 +923,7 @@ $('bvDel').onclick=e=>{const x=e.currentTarget;if(x.dataset.sure!=='1'){x.datase
 
 /* settings */
 $('setTheme').onchange=e=>{st.theme=e.target.value;theme();saveState()};
-$('impOk').onclick=()=>{const n=Math.max(0,Math.min(5000,parseInt($('impN').value)||0));st.imp=n?{n,to:today()}:null;saveState();render();toast(n?'Стрік перенесено: '+n+' '+plural(n,'день','дні','днів'):'Перенесення скасовано')};
+$('impOk').onclick=()=>{const n=Math.max(0,Math.min(5000,parseInt($('impN').value)||0));st.imp=n?{n,to:dk(addD(new Date(),-1))}:null;saveState();render();toast(n?'Стрік перенесено: '+n+' '+plural(n,'день','дні','днів'):'Перенесення скасовано')};
 $('setGoal').onchange=e=>{const v=Math.max(1,Math.min(600,parseInt(e.target.value)||20));if(v!==st.goal){st.goal=v;saveState()}};
 $('setYear').onchange=e=>{const v=Math.max(1,Math.min(500,parseInt(e.target.value)||24));if(v!==st.yearGoal){st.yearGoal=v;saveState()}};
 async function schedule(){const LN=Plug().LocalNotifications;if(!LN)return;
