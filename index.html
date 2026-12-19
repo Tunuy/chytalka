@@ -704,7 +704,7 @@ function heat(days,frozen,td,imp=new Set()){
   let h='',m='',lastM=-1;
   for(let w=0;w<W;w++){const mm=addD(start,w*7).getMonth();m+='<span>'+(mm!==lastM?MON[mm]:'')+'</span>';lastM=mm;
     for(let i=0;i<7;i++){const d=addD(start,w*7+i),k=dk(d),s=days[k]||0;
-      let c=k>td?'fut':s>=3600?'l4':s>=1800?'l3':s>=900?'l2':s>0?'l1':imp.has(k)?'':frozen.has(k)?'fz':'';
+      let c=k>td?'fut':s>=3600?'l4':s>=1800?'l3':s>=900?'l2':s>0?'l1':imp.has(k)?'l2':frozen.has(k)?'fz':'';
       if(k===td)c+=' td';
       h+='<i class="'+c+'" title="'+d.getDate()+' '+MON[d.getMonth()]+': '+(s?fmtMin(s):imp.has(k)?'перенесений стрік':frozen.has(k)?'заморозка':'не читав')+'"></i>'}}
   $('heat').innerHTML=h;$('months').innerHTML=m;
@@ -764,7 +764,7 @@ function rMore(){
   $('setBand').innerHTML=Object.entries(BANDS).map(([k,c])=>'<button data-sw="'+k+'" aria-pressed="'+(st.band===k)+'" style="background:'+c+'" aria-label="Колір '+k+'"></button>').join('');
   if(document.activeElement!==$('setGoal'))$('setGoal').value=st.goal;
   if(document.activeElement!==$('impN'))$('impN').value=st.imp?.n||'';
-  $('impTxt').textContent=st.imp?.n>0?'Перенесено '+st.imp.n+' '+plural(st.imp.n,'день','дні','днів')+' вогника, до '+fmtD(st.imp.to)+' включно. Вони рахуються в стрік, але в активності не зафарбовуються, там тільки справжнє читання. 0 скасує перенесення.':'Якщо в тебе вже є стрік з іншого застосунку, впиши, скільки днів він показує зараз, разом із сьогодні. Наступні дні рахуватимуться звичайно.';
+  $('impTxt').textContent=st.imp?.n>0?'Перенесено '+st.imp.n+' '+plural(st.imp.n,'день','дні','днів')+' вогника, до '+fmtD(st.imp.to)+' включно. Вони рахуються в стрік і зафарбовані в активності, але без часу й сторінок. 0 скасує перенесення.':'Якщо в тебе вже є стрік з іншого застосунку, впиши, скільки днів він показує зараз, разом із сьогодні. Наступні дні рахуватимуться звичайно.';
   if(document.activeElement!==$('setYear'))$('setYear').value=st.yearGoal;
   $('remOn').checked=!!st.remind.on;if(document.activeElement!==$('remTime'))$('remTime').value=st.remind.time||'21:00';
   const can=isApp&&Plug().LocalNotifications;
