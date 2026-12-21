@@ -245,6 +245,7 @@ dialog form,dialog>div{padding:20px;display:grid;gap:12px}
 .sugg{display:flex;flex-wrap:wrap;gap:6px}
 .sugg button{font-weight:600;min-height:36px;padding:4px 12px;border-radius:99px;font-size:10.5px;text-align:left}
 .inline{display:flex;gap:8px;align-items:end}.inline>button{flex:none}
+#bookView input:disabled,#bookView select:disabled,#bookView textarea:disabled{border:0;background:transparent;padding:0;min-height:0;color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink);appearance:none;-webkit-appearance:none;resize:none;cursor:default}#bookView textarea:disabled{field-sizing:content;min-height:0}#bookView input[type=date]:disabled::-webkit-calendar-picker-indicator{display:none}#bookView .titleIn:disabled{border-bottom:0}
 .tile .inline{flex-wrap:wrap}.tile .inline>label{flex:1 1 100%!important}.tile .inline>button{flex:1}.tile{padding:14px}.tn2{grid-template-columns:auto auto;justify-content:space-between}
 fieldset{border:1px solid var(--line);border-radius:14px;padding:10px 14px 14px;display:grid;gap:10px;margin:0}
 legend{font-weight:800;padding:0 6px;font-size:10.5px}
@@ -380,7 +381,7 @@ legend{font-weight:800;padding:0 6px;font-size:10.5px}
   <div class="band"><div class="wrap" style="max-width:820px">
     <input id="bTitle" class="titleIn" aria-label="Назва книги" placeholder="Назва книги">
     <div class="bvhead" style="margin-top:14px">
-      <div><button class="cov" id="bvCov" aria-label="Змінити обкладинку" style="width:100%;padding:0"></button><p class="sm" style="text-align:center;margin-top:6px">Торкнись, щоб змінити</p></div>
+      <div><div class="cov" id="bvCov" style="width:100%"></div></div>
       <div class="bf">
         <label>Автор<input id="bAuthor" autocomplete="off"></label>
         <label>Видавництво<input id="bPub" autocomplete="off"></label>
@@ -784,6 +785,8 @@ function rBook(){
   $('bvCov').innerHTML=coverHTML(b);
   setVal('bTitle',b.title);setVal('bAuthor',b.author);setVal('bPub',b.publisher);setVal('bGenre',b.genre);setVal('bStart',b.startDate);setVal('bEnd',b.endDate);
   setVal('bFmt',b.format==='paper'||!b.format||b.format==='audio'?(b.format==='audio'?'ebook':'hard'):b.format);setVal('bPages',b.unit==='percent'?'':(b.pages||''));setVal('bDesc',b.desc);
+  for(const id of ['bTitle','bAuthor','bPub','bGenre','bStart','bEnd','bFmt','bPages','bDesc']){const el=$(id);el.disabled=true;const lb=el.closest('label');if(lb)lb.style.display=(id==='bFmt'?b.format:el.value)?'':'none'}
+  {const g=$('bPages').closest('.g2');g.style.display=[...g.querySelectorAll('label')].some(l=>l.style.display!=='none')?'':'none'}
   $('genres').innerHTML=[...new Set(Object.values(st.books).map(x=>x.genre).filter(Boolean))].map(g=>'<option value="'+esc(g)+'">').join('');
   $('bvBadge').textContent=ST[b.status]||'';
   const p=pct(b);
@@ -905,7 +908,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['home','li
 /* book page handlers */
 $('bvBack').onclick=closeBook;
 $('bvEdit').onclick=()=>openDlg(openId);
-$('bvCov').onclick=()=>openDlg(openId);
+
 const bf={bTitle:'title',bAuthor:'author',bPub:'publisher',bGenre:'genre',bStart:'startDate',bEnd:'endDate',bFmt:'format',bDesc:'desc'};
 for(const [id,f] of Object.entries(bf))$(id).addEventListener('change',()=>{const b=st.books[openId];if(!b)return;let v=$(id).value.trim();if(f==='title'&&!v){$(id).value=b.title;return}if(b[f]!==v)saveBook({...b,[f]:v})});
 $('bPages').addEventListener('change',()=>{const b=st.books[openId];const v=parseInt($('bPages').value)||0;if(v&&(b.page||0)>v){toast('Ти вже на сторінці '+b.page);$('bPages').value=b.pages||'';return}saveBook({...b,pages:v,unit:'pages'})});
