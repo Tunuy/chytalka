@@ -483,6 +483,8 @@ legend{font-weight:800;padding:0 6px;font-size:10.5px}
     <label>Почав читати<input id="fStart" type="date"></label>
     <label>Дочитав<input id="fEnd" type="date"></label>
   </div>
+  <label>Жанр<input id="fGenre" autocomplete="off" list="genres" placeholder="Напр. роман, фентезі"></label>
+  <label>Опис книги<textarea id="fDesc" placeholder="Про що книга"></textarea></label>
   <div class="row"><span class="sp"></span><button type="submit" class="pri" id="fSave">Зберегти</button></div>
 </form></dialog>
 
@@ -1011,7 +1013,8 @@ function openDlg(id){
   const v=(i,x)=>$(i).value=x??'';
   v('fTitle',b?.title);v('fAuthor',b?.author);$('fStatus').value=b?.status||'want';v('fFormat',b?.format==='paper'?'hard':(b?.format||'hard'));v('fUnit',b?.unit||'pages');
   v('fPages',b?.pages||'');v('fPage',b?.page||'');v('fPub',b?.publisher);$('fSer').innerHTML='<option value="">Без циклу</option>'+Object.values(st.series).sort((a,c)=>a.name.localeCompare(c.name,'uk')).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');$('fSer').value=b?.seriesId||presetSer||'';v('fSerNo',b?.seriesNo||(presetSer?nextNo(presetSer):''));presetSer='';v('fTags',(b?.tags||[]).join(', '));
-  v('fStart',b?.startDate);v('fEnd',b?.endDate);
+  v('fStart',b?.startDate);v('fEnd',b?.endDate);v('fGenre',b?.genre);v('fDesc',b?.desc);
+  $('genres').innerHTML=[...new Set(Object.values(st.books).map(x=>x.genre).filter(Boolean))].map(g=>'<option value="'+esc(g)+'">').join('');
   dlg.dataset.coverUrl=b?.coverUrl||'';dlg.dataset.dropOwn='';
   $('sgT').innerHTML='';$('sgA').innerHTML='';$('covPick').hidden=true;$('covRow').innerHTML='';unitUI();fProg();tagSug();covPrev();
   dlg.showModal();if(!b)$('fTitle').focus();
@@ -1045,7 +1048,7 @@ $('form').onsubmit=async e=>{
   if(tot&&page>tot){toast('Прочитано більше, ніж є в книзі');$('fPage').focus();return}
   const b={...(old||{}),id:old?old.id:nid(),title,author:$('fAuthor').value.trim(),status:$('fStatus').value,format:$('fFormat').value,unit,pages,page,
     publisher:$('fPub').value.trim(),seriesId:$('fSer').value,seriesNo:$('fSer').value&&$('fSerNo').value?parseInt($('fSerNo').value):'',tags:[...new Set($('fTags').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean))],
-    startDate:$('fStart').value,endDate:$('fEnd').value,
+    startDate:$('fStart').value,endDate:$('fEnd').value,genre:$('fGenre').value.trim(),desc:$('fDesc').value.trim(),
     coverUrl:dlg.dataset.coverUrl||'',created:old?.created||Date.now(),reads:old?.reads||1};
   if(tot&&page>=tot&&b.status!=='done')b.status='done';
   if(b.status==='done'&&!b.endDate)b.endDate=today();
